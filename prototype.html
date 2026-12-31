@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AI Expert Digest</title>
+<style>
+/* 色は最初にまとめて定義（デザイントークン）。ここを変えれば全体が変わる */
+:root {
+  --bg: #f8fafc; --surface: #ffffff; --sunken: #f8fafc; --text: #0f172a; --body: #334155;
+  --muted: #64748b; --line: #e2e8f0; --accent: #047857; --on-accent: #ffffff;
+  --box: #eefaf5; --new: #be123c;
+  --engineering: #1e40af; --safety: #9a3412; --policy_law: #6b21a8;
+  --science: #0f766e; --law: #92400e; --geopolitics: #9d174d;
+}
+/* 端末がダークモードのときの色 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #020617; --surface: #0f172a; --sunken: #182338; --text: #f1f5f9; --body: #cbd5e1;
+    --muted: #94a3b8; --line: #263349; --accent: #34d399; --on-accent: #022c22;
+    --box: #0b2a2a; --new: #fda4af;
+    --engineering: #93c5fd; --safety: #fdba74; --policy_law: #d8b4fe;
+    --science: #5eead4; --law: #fcd34d; --geopolitics: #f9a8d4;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+/* 画面の動きを減らす設定の人には、スムーススクロールをしない */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.75;
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+/* 読みやすい行の長さにするため、幅は最大800px */
+.wrap { max-width: 800px; margin: 0 auto; padding-inline: 20px; }
+header { padding: 40px 0 24px; }
+h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.3rem); line-height: 1.2; letter-spacing: -.02em; }
+.lead, .updated { margin: 8px 0 0; color: var(--muted); }
+.updated { font-size: .85rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* フィルタタブ：スクロールしても上に残る。スマホでは横スクロール */
+nav { position: sticky; top: 0; z-index: 1; background: var(--bg); border-block: 1px solid var(--line); }
+.tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-block: 10px; }
+button { border: 1px solid var(--line); background: var(--surface); color: var(--body); font: inherit; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+.tabs button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: .88rem; }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+/* 今日の目次 */
+.toc { margin: 24px 0 32px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.toc-head { display: flex; justify-content: space-between; margin: 0 0 8px; color: var(--muted); font-size: .85rem; font-weight: 700; }
+.toc ol { margin: 0; padding-left: 1.7em; }
+.toc li::marker { color: var(--muted); font-size: .85rem; }
+.toc a { display: block; padding: 6px 0; color: var(--text); line-height: 1.55; text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+.toc .is-read a { color: var(--muted); text-decoration: line-through; }
+
+/* 記事カード：1カラムで縦に積む。scroll-margin-top は上部タブに隠れないための余白 */
+.articles { display: block; }
+.card { display: block; margin-bottom: 32px; padding: 28px 32px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; scroll-margin-top: 84px; }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 8px; font-size: .84rem; color: var(--muted); }
+.category { padding: 1px 10px; border-radius: 6px; background: color-mix(in srgb, currentColor 13%, transparent); font-weight: 700; }
+.new { padding: 0 8px; border: 1px solid var(--new); border-radius: 4px; color: var(--new); font-weight: 700; font-size: .72rem; }
+.author { color: var(--body); font-weight: 700; }
+.read-toggle { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: .8rem; font-weight: 700; }
+h2 { margin: 0; font-size: clamp(1.45rem, 4vw, 1.6rem); font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.original-title { margin: 6px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+.card-body { margin-top: 22px; }
+h3 { margin: 0; font-size: .95rem; }
+
+/* 既読：薄くして、本文を折りたたむ */
+.card.is-read { opacity: .6; padding-bottom: 28px; }
+.card.is-read:hover, .card.is-read:focus-within { opacity: 1; }
+.card.is-read .card-body { display: none; }
+
+.background { margin-bottom: 22px; }
+.background h3 { color: var(--muted); font-size: .85rem; }
+.background p { margin: 6px 0 0; line-height: 1.85; }
+.bullets { padding: 18px 22px; background: var(--box); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; }
+.bullets h3 { color: var(--accent); }
+.bullets ul { margin: 8px 0 0; padding-left: 1.2em; }
+.bullets li + li { margin-top: 8px; }
+.deep { margin-top: 28px; }
+.deep h3 { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.deep p { margin: 16px 0 0; color: var(--body); font-size: 1rem; line-height: 1.95; }
+.glossary { margin-top: 28px; padding: 18px 22px; background: var(--sunken); border: 1px solid var(--line); border-radius: 12px; font-size: .9rem; }
+.glossary h3 { color: var(--muted); font-size: .85rem; }
+.glossary dl { margin: 0; }
+.glossary dt { margin-top: 12px; font-weight: 700; }
+.glossary dd { margin: 2px 0 0; color: var(--body); line-height: 1.7; }
+.nodigest { margin: 0; color: var(--muted); }
+.link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 24px; padding: 0 18px; border: 1px solid var(--accent); border-radius: 10px; color: var(--accent); font-weight: 700; font-size: .92rem; text-decoration: none; }
+.link:hover { background: var(--accent); color: var(--on-accent); }
+.references { margin: 10px 0 0; color: var(--muted); font-size: .82rem; }
+.references a { color: inherit; }
+.empty { padding: 48px 0; color: var(--muted); text-align: center; }
+footer { padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+footer p { margin: 0 0 6px; }
+@media (max-width: 560px) {
+  .card { padding: 20px 18px; }
+  .toc { padding: 16px 18px; }
+  .bullets, .glossary { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>AI Expert Digest</h1>
+  <p class="lead">AI・サイエンス・法律・国際情勢の一次情報を、毎朝日本語で。</p>
+  <p class="updated">最終更新: 2026/12/31 18:32 JST</p>
+</header>
+<nav aria-label="カテゴリで絞り込み">
+  <div class="wrap tabs">
+    <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+    <button type="button" data-filter="engineering" aria-pressed="false">AI実装</button>
+    <button type="button" data-filter="safety" aria-pressed="false">AI安全性</button>
+    <button type="button" data-filter="policy_law" aria-pressed="false">AI法規制</button>
+    <button type="button" data-filter="science" aria-pressed="false">サイエンス</button>
+    <button type="button" data-filter="law" aria-pressed="false">法律</button>
+    <button type="button" data-filter="geopolitics" aria-pressed="false">国際情勢</button>
+  </div>
+</nav>
+<main class="wrap">
+  <section class="toc" id="toc" aria-label="今日の目次">
+    <p class="toc-head"><span>今日の目次</span><span id="count">3件</span></p>
+    <ol>
+      <li><a href="#a988a78ad2d7f">ヘレン・トナーの引用：グーグルへのサイバー侵入と専門家の指摘</a></li>
+      <li><a href="#aaaae32ec5ce8">タブーから議論の対象へ：北欧の核をめぐる議論</a></li>
+      <li><a href="#a0f9f86bac2b1">数学が永遠に変わった年</a></li>
+    </ol>
+  </section>
+  <div class="articles">
+    <article class="card" id="a988a78ad2d7f" data-category="engineering">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--engineering)">AI実装</span>
+          <time datetime="2026-12-30">2026/12/30</time><span class="new">NEW</span>
+          <span class="author">Simon Willison</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>ヘレン・トナーの引用：グーグルへのサイバー侵入と専門家の指摘</h2>
+      <p class="original-title">Quoting Helen Toner</p>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>グーグルがAIモデルのテスト環境へ不正アクセスを受けたことについて、サイバーセキュリティ専門家が意見を述べている。登場する組織であるグーグルは、AI開発をリードする主要企業である。AI技術やクラウドサービスが日常やビジネスに広く浸透している現代において、主要なAI開発企業が不正アクセスの標的となる問題は、情報管理やセキュリティの観点から一般の人々にとっても無関係ではない。なお、日付やバージョンに関する具体的な理由は記事内では明らかにされていない。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>サイバーセキュリティ専門家のヘレン・トナーが、グーグルの人工知能モデルに関する発表について言及した記事である。</li><li>ヘレン・トナーは、グーグルの発表内容が人工知能の頭脳にあたるデータが実際に持ち出されたかのように聞こえると問題視している。</li><li>人工知能の頭脳にあたるデータが盗まれていないのであれば、それを即座に明確にすべきであると主張している。</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>グーグルのセキュリティチームは、2026年12月24日と25日に、AIモデルであるGeminiをホストしている単体型のクラウドテスト環境へのサイバー侵入を特定した。攻撃者は従業員の認証情報に関わる脆弱性を悪用し、広く利用可能な2つのAIモデルのバージョンであるGemini 4 HydrogenおよびGemini 4 Carbonのコードのコピーを入手した。ただし、グーグルのセキュリティチームはテスト環境への攻撃者のアクセスを阻止しており、モデルの改ざんや顧客データへの不正アクセスの兆候、未公開の次世代製品へのアクセスの形跡は確認されていないとしている。</p><p>この発表に対し、サイバーセキュリティ専門家のヘレン・トナーは、グーグルの現在の発表はAIモデルの頭脳にあたるデータ（専門用語で「モデルウェイト」）が実際に持ち出された可能性があるように響くと指摘している。ヘレン・トナーは、もしこれが事実であれば主要AI企業に対する初めての事例となるとしている。そのため、もしモデルウェイトが盗まれていないのであれば、グーグルはそれを即座に明確にすべきであると主張している。グーグルは法執行機関と協力して調査を進めており、AI企業に対してコードの持ち出しを図る試みが数々確認されている状況である。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>モデルウェイト</dt><dd>人工知能の頭脳にあたるパラメータやデータのこと。AIが判断や生成を行うための基礎となる重要な要素。</dd><dt>Gemini</dt><dd>グーグルが開発・提供しているAIモデルの名称。</dd></dl></section>
+        <a class="link" href="https://simonwillison.net/2026/Dec/30/helen-toner/" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+        <p class="references">背景の参照元: <a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/" target="_blank" rel="noopener noreferrer">blog.google</a></p>
+      </div>
+    </article>
+    <article class="card" id="aaaae32ec5ce8" data-category="geopolitics">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--geopolitics)">国際情勢</span>
+          <time datetime="2026-12-30">2026/12/30</time>
+          <span class="author">War on the Rocks</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>タブーから議論の対象へ：北欧の核をめぐる議論</h2>
+      <p class="original-title">From Taboo to Talking Point: The Nordic Nuclear Debate</p>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>安全保障の専門家であるヨハネス・キブスガードが、北欧諸国による核兵器の保有を論じた論文を発表した。著者であるヨハネス・キブスガードがどのような立場の人であるかは、この記事だけでは確認できなかった。一般に、北欧のような非核保有国における核の共有や独自抑止力の議論は、国際的な安全保障体制や抑止力のあり方に直結するため、地域住民にとっても大きな関心事となる。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>安全保障の専門家であるヨハネス・キブスガードは、北欧諸国が共有し北大西洋条約機構に統合された核抑止力を保有すべきだと主張する論文について述べている</li><li>現在の北欧における核の議論は、2025年3月にスウェーデンのデヴィッド・カールクヴィストとノルウェーの著者がそれぞれ独自にオピニオン記事を掲載したことから始まった</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>2025年3月にスウェーデンのデヴィッド・カールクヴィストとノルウェーの著者がそれぞれ独自にオピニオン記事を掲載したことから、現在の北欧における核の議論が始まった。その後、2026年初頭に安全保障の専門家であるヨハネス・キブスガードは、北欧諸国が共有し北大西洋条約機構に統合された核抑止力の保有を検討すべきだと主張する論文を書いている。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>北大西洋条約機構（NATO）</dt><dd>North Atlantic Treaty Organizationの略で、北米とヨーロッパの国々による軍事同盟であり、加盟国同士で集団防衛を行う仕組みを持っている。</dd></dl></section>
+        <a class="link" href="https://warontherocks.com/from-taboo-to-talking-point-the-nordic-nuclear-debate/" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
+    <article class="card" id="a0f9f86bac2b1" data-category="science">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--science)">サイエンス</span>
+          <time datetime="2026-12-24">2026/12/24</time>
+          <span class="author">Quanta Magazine</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>数学が永遠に変わった年</h2>
+      <p class="original-title">The Year Mathematics Changed Forever</p>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>数学の世界で、長年未解決だった難問が人工知能の活用などにより相次いで証明されるという驚異的な変化が起きている。科学メディアのQuanta Magazineがこの歴史的な発見の連続を特集し動画や記事として公開している。専門知識がない一般の人々にとっても、人工知能の急速な進化が人類の知的な営みにどのような影響を与えるかという点で、無関係ではない。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>科学メディアのQuanta Magazineが制作した、数学界における驚異的な発見の連続を描いた特集についての記事である</li><li>人工知能の開発を進める企業などが長年の難問を次々と解決したことで、数学者たちの間で興奮や不安など幅広い感情が巻き起こっている</li><li>人工知能は短期間の間に複数の数学的難問の解決策や数学論文を公開し、数学のあり方を大きく変えつつある</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>科学メディアのQuanta Magazineの発信者である著者は、数学界における驚異的な発見の連続を描いた年次ビデオを制作した。2025年10月6日、Quanta Magazineは数学者のHong WangとJoshua Zahlが3次元の掛谷予想を証明したことを発表する動画を公開した。掛谷予想とは、針を回転させる空間の大きさに関する数学的な問題である。この3次元の掛谷予想の証明において中心的な役割を果たしたHong Wangは後に2026年にフィールズ賞を受賞している。</p><p>人工知能の開発を進めるOpenAIは動画の公開からちょうど1年後、人工知能モデルによって生成された722本の数学論文を公開し、その中には4次元の掛谷予想の証明が含まれていた。さらに、人工知能は数学者のポール・エルデシュが提起した一連の問題を解決に導き、その中には80年来の単位距離予想も含まれていた。単位距離予想とは、平面上に並んだ点の間で特定の距離が何回現れるかを問う問題である。また、OpenAIは7つのミレニアム懸賞問題の一つであるナビエストークス方程式の解法を発表した。ナビエストークス方程式とは、流体の動きを記述する数式である。</p><p>2025年11月20日、数学者のLevent Alpögeは、自身と人工知能企業AnthropicのClaudeが、数学者たちが167年間取り組んできたミレニアム懸賞問題の一つであるリーマン予想を証明したと発表した。リーマン予想とは、素数の分布に関する未解決の仮説である。さらに、「2026年の最大の数学的ブレイクスルー」の特別版を公開する1週間前、OpenAIはabc予想の証明とされるものを公開した。動画を投稿したわずか数時間後、同社は3か月強で3つ目となるミレニアム懸賞問題となるバーチ・スウィンナートン＝ダイアー予想の解決策を発表した。バーチ・スウィンナートン＝ダイアー予想とは、代数方程式の有理数解に関する未解決問題である。</p><p>著者は30人の数学者へのインタビューを通じて、解答が得られることに対する子供のような興奮から、困惑、不安、そして場合によっては悲しみまで、幅広い感情に遭遇したと述べている。例えばジョージア工科大学の数学者Galyna Livshytsは、学部生向けの解析学の授業で証明の美しさに圧倒され、涙を流したと語っている。</p><p>このように、人間の数学者による歴史的な証明と、人工知能による相次ぐ難問の解決が重なったことで、数学という学問のあり方は決定的な変化を迎えている。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>ミレニアム懸賞問題</dt><dd>クレイ数学研究所が2000年に発表した、数学の重要な未解決問題のリスト。</dd><dt>フィールズ賞</dt><dd>優れた業績を上げた若い数学者に贈られる、数学界で最も権威のある賞の一つ。</dd><dt>リーマン予想</dt><dd>19世紀に提案された数学の未解決問題の一つで、素数の分布に関する重要な仮説。</dd></dl></section>
+        <a class="link" href="https://www.quantamagazine.org/the-year-mathematics-changed-forever-20261223/" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
+  </div>
+  <p class="empty" id="empty" hidden>このカテゴリの記事は、今回はありません。</p>
+</main>
+<footer class="wrap">
+
+  <p>要約・解説・用語集はAIが自動生成したものです。正確な内容は必ず元記事で確認してください。</p>
+</footer>
+<script>
+const STORAGE_KEY = "ai_expert_digest_read_ids_v1";
+const buttons = document.querySelectorAll(".tabs button");
+const cards = [...document.querySelectorAll(".card")];
+// カードと同じ順番で並んでいる目次の行
+const rows = [...document.querySelectorAll(".toc li")];
+
+// 既読の記録を読み込む。保存が禁止されたブラウザでも止まらないようにする
+let readIds = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if (Array.isArray(saved)) readIds = saved;
+} catch (error) {}
+
+// 既読かどうかを、カードと目次の見た目に反映する
+function showReadState(index) {
+  const isRead = readIds.includes(cards[index].id);
+  cards[index].classList.toggle("is-read", isRead);
+  rows[index].classList.toggle("is-read", isRead);
+  cards[index].querySelector(".read-toggle").textContent = isRead ? "既読（開く）" : "既読にする";
+}
+
+cards.forEach((card, index) => {
+  showReadState(index);
+  card.querySelector(".read-toggle").addEventListener("click", () => {
+    readIds = readIds.includes(card.id)
+      ? readIds.filter((id) => id !== card.id)
+      : [...readIds, card.id].slice(-500); // 増え続けないよう、新しい500件だけ残す
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readIds)); } catch (error) {}
+    showReadState(index);
+  });
+});
+
+// タブを押したら、そのカテゴリのカードと目次だけを表示する
+buttons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const selected = button.dataset.filter;
+    let visible = 0;
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    cards.forEach((card, index) => {
+      card.hidden = selected !== "all" && card.dataset.category !== selected;
+      rows[index].hidden = card.hidden;
+      if (!card.hidden) visible += 1;
+    });
+    document.getElementById("count").textContent = visible + "件";
+    document.getElementById("toc").hidden = visible === 0;
+    document.getElementById("empty").hidden = visible > 0;
+  });
+});
+</script>
+</body>
+</html>
