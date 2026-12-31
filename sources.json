@@ -55,6 +55,15 @@
       "focus": "AI安全性ベンチマーク、システムリスク、技術的な安全対策"
     },
     {
+      "id": "yoshua_bengio",
+      "name": "Yoshua Bengio",
+      "category": "safety",
+      "x_handle": "Yoshua_Bengio",
+      "rss_url": "https://yoshuabengio.org/feed/",
+      "language": "en",
+      "focus": "AIエージェントの制御喪失リスク、安全なAIの設計（LawZero）、AI安全性の国際ガバナンス"
+    },
+    {
       "id": "helen_toner",
       "name": "Helen Toner",
       "category": "policy_law",
