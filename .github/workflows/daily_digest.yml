@@ -37,13 +37,13 @@ jobs:
         env:
           # GitHub Secrets から読み込む（コードには絶対に直書きしない）
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/generate_digest.py
+        run: python scripts/generate_digest.py --only eff_deeplinks,hamel_husain,war_on_the_rocks
 
       - name: index.html をコミット＆プッシュ
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add prototype.html
           # 変更がない日は何もせず正常終了する
           if git diff --cached --quiet; then
             echo "変更なし"
