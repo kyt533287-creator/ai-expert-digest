@@ -1,7 +1,7 @@
 {
  "afffb6b52eded": {
   "first_seen": "2026-12-30T16:52:49+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Meeting the Moment and Building the Future in 2027",
   "digest": {
@@ -38,7 +38,7 @@
  },
  "a988a78ad2d7f": {
   "first_seen": "2026-12-30T12:44:22+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Quoting Helen Toner",
   "digest": {
@@ -74,7 +74,7 @@
  },
  "af3c9dd30fd99": {
   "first_seen": "2026-12-30T01:28:11+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Jarvis",
   "digest": {
@@ -104,7 +104,7 @@
  },
  "a292727b4a5f3": {
   "first_seen": "2026-12-29T21:40:05+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "2026 Interconnects year in review",
   "digest": {
@@ -136,7 +136,7 @@
  },
  "aaaae32ec5ce8": {
   "first_seen": "2026-12-29T18:30:15+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "From Taboo to Talking Point: The Nordic Nuclear Debate",
   "digest": {
@@ -166,7 +166,7 @@
  },
  "abf2ad6b47fa6": {
   "first_seen": "2026-12-29T17:27:16+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Meeting the Moment: A Better Internet, Not a Smaller One",
   "digest": {
@@ -200,7 +200,7 @@
  },
  "aeef8a93b7631": {
   "first_seen": "2026-12-29T09:00:28+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Most Read Cogs of War Articles of 2026",
   "digest": {
@@ -237,7 +237,7 @@
  },
  "a0978d5b2f21b": {
   "first_seen": "2026-12-29T02:37:28+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Cold-Weather Food: Choucroute Garnie",
   "digest": {
@@ -274,7 +274,7 @@
  },
  "ae3a05c0ce260": {
   "first_seen": "2026-12-28T03:24:13+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "兼業するとき、AIエージェントも「兼業」できるのか",
   "digest": {
@@ -307,11 +307,44 @@
  },
  "a0f9f86bac2b1": {
   "first_seen": "2026-12-23T15:18:59+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00"
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
+  "version": 1,
+  "title": "The Year Mathematics Changed Forever",
+  "digest": {
+   "title_ja": "数学が永遠に変わった年",
+   "background": "2025年から2026年にかけ、数学界で長年未解決だった重要な問題が人工知能などによって次々と解決される大転換が起きた。この動きの中心にいるのは、人間の数学者や人工知能の開発企業であるOpenAIやAnthropicなどの組織である。一般に、人工知能による自動的な推論や計算の進歩は、人間の専門家には太刀打ちできない速度や規模で複雑な課題を解く可能性を秘めており、私たちの研究や知のあり方に直接関わってくる。",
+   "summary_bullets": [
+    "Quanta Magazineの記者が、人間の数学者による大成果と、人工知能モデルによる歴史的な数学的証明の相次ぐ発表について報じている。",
+    "数学者たちは、生きているうちに見られないと思っていた疑問の答えが次々と解かれることに対し、興奮だけでなく当惑や不安、悲しみを含むさまざまな感情を抱いている。",
+    "人工知能の開発企業であるOpenAIやAnthropicのモデルを活用し、数々の難問が急速に解決へと導かれている。"
+   ],
+   "deep_dive": [
+    "2025年10月6日、Quanta Magazineは、数学者であるHong WangとJoshua Zahlが3次元のKakeya予想を証明したことを伝える動画を公開した。このKakeya予想の証明の功績が大きく影響し、Hong Wangは2026年にフィールズ賞を受賞した。この記事では、この人間による大偉業からわずか数年の間に、数学の景色が一変した様子が描かれている。",
+    "Kakeya予想の動画を公開したちょうど1年後、OpenAIは人工知能モデルによって生成された722本の数学論文を公開し、その中には4次元のKakeya予想の証明が含まれていた。さらに、多作で知られるハンガリーの数学者Paul Erdősが提起した長年の問題や、平面上の同じ距離のペアの数に関する長年の問題であるunit distance conjectureが人工知能によって解決された。また、OpenAIは、7つのミレニアム懸賞問題の一つである流体の運動を記述するNavier-Stokes方程式の解法も発表した。",
+    "人工知能による数学の進展はさらに加速し、11月20日には、数学者のLevent Alpögeが、自身とAnthropicのClaudeが、167年間未解決だったミレニアム懸賞問題のリーマン予想を証明したと発表した。OpenAIも、「2026年の最大の数学的ブレイクスルー」の特別版を出版する1週間前に、整数論の根幹に関わるabc予想の証明とされるものを公開した。さらに動画を投稿したわずか数時間後、OpenAIは3ヶ月強で3つ目のミレニアム懸賞問題となるBirch and Swinnerton-Dyer予想の解決を発表した。",
+    "こうした急激な変化の中で、著者は30人の数学者へのインタビューを通じて、人生で解決を見るとは思っていなかった疑問の答えを知る興奮から、当惑、不安、悲しみまで、さまざまな感情に遭遇した。Georgia Institute of Technologyの数学者Galyna Livshytsは、学部生の解析学の授業で自分が発表している証明の美しさに圧倒され、涙を流したと著者に語った。",
+    "人工知能と人間が共に歴史的な難問を次々と解き明かす事態は、数学という学問の進め方や、人類が知に到達するプロセスそのものを根本から揺さぶっている。一般に、人工知能が人間の予測を超える速度で複雑な数学的証明を生成することは、長年培われてきた人間の思考による学問の価値や役割を問い直すことにつながる。"
+   ],
+   "glossary": [
+    {
+     "term": "ミレニアム懸賞問題",
+     "description": "数学の非常に重要な未解決問題に対して、アメリカのクレイ数学研究所が1問につき100万ドルの懸賞金をかけた問題のこと。"
+    },
+    {
+     "term": "リーマン予想",
+     "description": "1859年にベルンハルト・リーマンが提唱した、素数の分布に関する数学の非常に重要な未解決問題の一つ。"
+    },
+    {
+     "term": "フィールズ賞",
+     "description": "国際数学連合が4年に一度、優れた業績を上げた40歳以下の若い数学者に授与する、数学界で最も権威のある賞の一つ。"
+    }
+   ]
+  },
+  "linked": []
  },
  "a10acd7f0f574": {
   "first_seen": "2026-12-23T00:00:00+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Squeaky sneakers and a big Schrödinger’s cat — the Nature Podcast highlights of 2026",
   "digest": {
@@ -334,7 +367,7 @@
  },
  "a0b62d7258a10": {
   "first_seen": "2026-12-21T23:10:40+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Is It Still Worth Learning to Code in the Age of AI?",
   "digest": {
@@ -381,7 +414,7 @@
  },
  "a37082fb8ab3b": {
   "first_seen": "2026-12-17T08:00:00+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Lies, Damned Lies, and AI Benchmarks",
   "digest": {
@@ -418,7 +451,7 @@
  },
  "aaa8ebcd72ccc": {
   "first_seen": "2026-12-09T18:55:31+00:00",
-  "last_seen": "2026-12-31T10:01:08.012889+00:00",
+  "last_seen": "2026-12-31T10:49:08.757440+00:00",
   "version": 1,
   "title": "Current AI agents have a motive to escape our control. Soon they could have the means. Part 2",
   "digest": {
