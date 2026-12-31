@@ -321,9 +321,12 @@ def ask_json(client, prompt, schema):
     return response.parsed
 
 
-def find_problems(digest, long_enough):
+def find_problems(digest, long_enough, article):
     """文体、長さ、項目数が注文どおりかを調べ、問題点を文章で返す。"""
     problems = []
+    is_japanese = article["source"]["language"] == "ja"
+    if not is_japanese and article["title"].lower() in digest.title_ja.lower():
+        problems.append("title_ja に原題がそのまま残っていた。すべて日本語に訳す")
     if re.search(r"(?:です|ます|ました|ません)。", "".join(digest.deep_dive)):
         problems.append("deep_dive が「です・ます」調だった。「だ・である」調にする")
     if not long_enough:
@@ -388,7 +391,7 @@ def analyze(client, article):
             ),
             Digest,
         )
-        problems = find_problems(digest, long_enough)
+        problems = find_problems(digest, long_enough, article)
         if not problems:
             break
         print(f"[書式の確認] {' / '.join(problems)}", file=sys.stderr)
