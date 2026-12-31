@@ -4,7 +4,8 @@
   1. sources.json を読む
   2. 各ソースから記事を取得する（fetch_articles）
   3. Gemini API で事実を集めて原文と照合し、日本語の解説を書かせる（analyze）
-  4. HTMLに流し込んで保存する（render_html）
+  4. 記事ごとの画像を作る（make_images.py）
+  5. HTMLに流し込んで保存する（render_html）
 
 使い方:
   python scripts/generate_digest.py          # 本番。GEMINI_API_KEY が必要
@@ -20,6 +21,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from string import Template
@@ -44,6 +46,7 @@ NEW_ON_SITE_HOURS = 20      # このサイトに初めて載ってからNEWを�
 RETRY_ROUNDS = 2            # 混雑などで失敗した記事を、最後にまとめてやり直す回数
 RETRY_WAIT_SEC = 60         # やり直す前に待つ時間
 CACHE_FILE = ROOT / "data" / "digests.json"  # 作った解説の保存場所
+IMAGE_DIR = ROOT / "images"  # 記事ごとの画像の置き場所（毎回作り直すので、Gitには入れない）
 CACHE_DAYS = 60             # 一覧に出なくなった記事の解説を残しておく日数
 CACHE_VERSION = 1           # プロンプトを大きく変えたら増やす（保存済みの解説を作り直す）
 NEW_HOURS = 24              # NEWバッジを付ける時間
@@ -307,6 +310,34 @@ class Digest(BaseModel):
     glossary: list[GlossaryItem]
 
 
+class Bar(BaseModel):
+    label: str
+    value: float  # 割合（%）
+
+
+class Graphic(BaseModel):
+    """1枚の画像にまとめるデータ。どの型にするかはAIに選ばせず、照合の結果からプログラムが決める。"""
+
+    headline: str
+    points: list[str]
+    note: str
+    myth: str            # 世間のよくあるイメージ（記事に書かれているときだけ）
+    myth_answer: str     # それに対して記事が伝えていること
+    myth_evidence: str   # よくあるイメージの根拠となる原文
+    number: str          # 目玉の数字（単位を除く）
+    number_unit: str
+    number_label: str
+    number_evidence: str
+    bars: list[Bar]
+    bars_label: str
+
+
+class DigestWithGraphic(Digest):
+    """執筆のときの答えの形。解説と画像用データを、1回の呼び出しでまとめて受け取る。"""
+
+    graphic: Graphic
+
+
 class UnclearPoint(BaseModel):
     quote: str     # 分からなかった箇所
     question: str  # 何が分からないのか
@@ -324,6 +355,9 @@ FACTS_PROMPT = """あなたは専門分野の一次情報を扱う調査担当�
 - 話の流れが分かる順に10〜15個。次のものを、記事にあるかぎり必ず含める
   - そもそも何が起きたのか（いつ、誰が、何をしたか） / 登場する人や組織は何者か
   - 著者は誰で、どんな立場か / 何を問題視しているか / その背景や根拠 / 具体例 / 実務や暮らしへの影響 / 結論や提案
+- 次の2つは、記事にあれば必ず事実に含める
+  - 世間の見方や思い込みを紹介している文（「まず思い浮かぶのは〜」「〜と思われがちだ」など。記事の冒頭に多い）
+  - 数字や結論の限界を述べた文（「少人数の結果である」「注意して解釈すべき」など）。どの数字についての限界かも書く
 - fact: 記事に書かれている事実を1〜2文、120文字以内の平易な「だ・である」調で書く
 - 著者の意見や予測は「著者は〜と主張している」のように、誰の意見か分かる形で書く
 - 年、肩書、職業は、evidence に抜き書きした原文に書かれているときだけ書く。文脈や知識から推測しない
@@ -392,7 +426,7 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 - 背景、技術的・法的な根拠、具体例、実務や暮らしへの影響、結論の順に、話がつながるように書く
 - 文末は必ず「だ・である」調（「です・ます」は禁止）。知的で分かりやすい文章にする。皮肉や冗談は入れない。難しい言葉はその場で言い換える
 - 英語の直訳を避け、新聞の解説記事のような自然な日本語にする。カタカナ語は、広く定着したもの以外は言い換える
-  （例: サイロ化された→切り離された / アクター→勢力 / エンパワーする→力を与える /
+  （例: adults→成人 / サイロ化された→切り離された / アクター→勢力 / エンパワーする→力を与える /
   ライセンスプレート→ナンバープレート / グレーダー→採点プログラム / エグゼクティブディレクター→事務局長）
 - 「〜が見出されている」のような、誰がしたのか分からない受け身を避け、主語をはっきり書く
 - 専門用語が初めて出るときは、用語集に任せず、その場で意味を先に言う
@@ -412,6 +446,25 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 - 解説を理解するのに欠かせない専門用語を優先して{terms}。その場で言い換えた用語も、ここで改めて説明する。1つ80文字以内で、高校生にも分かるように説明する
 - WHOのような略語は、正式な英語名（略さないつづり）と日本語訳を必ず書く
 - 用語の意味は一般的な知識で説明してよい。確信がない用語は選ばない
+
+# graphic（記事を1枚の画像にまとめるデータ）
+- 画像だけを見た人が誤解しないように書く。使わない項目は空文字 "" か空の配列にする。無理に埋めない
+- headline: 記事の結論を、主語と述語のある文で言う見出し。24文字以内。原文より強い言葉は使わない
+  悪い例: 看護師の夜勤と現状の分析（何の話かだけで、結論が分からない）
+  良い例: 2交替の病棟の割合が、過去最高に
+- points: 記事が伝えている要点を必ず3つ。1つ24文字以内で、誰が・何が、を省かず、それだけ読んで意味が通る文にする
+- note: 画像に載せる数字や結論そのものの限界や条件。38文字以内。一覧に限界を述べた事実があれば、それを優先する。
+  別の数字についての説明（全体の調査人数など）を、載せる数字の説明のように書かない。一覧になければ ""
+- myth: 世間のよくあるイメージ。原文が「〜と思われがち」「まず思い浮かぶのは」のように、
+  世間の見方として紹介しているときだけ書く。30文字以内。誰か一人の意見や、記事が批判している相手の主張は当てはまらない
+- myth_answer: myth に対して記事が伝えていること。34文字以内。「わずかに」「傾向」などの条件を省かない
+- myth_evidence: myth の根拠。一覧の「原文:」から連続した部分を一字一句そのまま写す
+- number: headline の結論を直接裏付ける数字を1つだけ、単位を除いて算用数字で書く（例: 56.7）。
+  調査の人数、日付、記事の一部で触れただけの調査結果は脇役なので使わない。その場合は ""
+- number_unit: 単位（例: %、人、時間）。number_label: 何の数字かを、誰の中での割合かも含めて26文字以内で書く
+- number_evidence: number を含む根拠。一覧の「原文:」から連続した部分を一字一句そのまま写す
+- bars: number や myth_answer と直接比べられる割合（%）があるときだけ、比べる2つを入れる。
+  label は6文字以内。同じ質問、同じ集団の分け方どうしで比べる。bars_label: 何の割合を比べているか。30文字以内
 
 # 必ず守るルール（用語の意味と、一般的な仕組みの説明を除く）
 - 一覧にない事実、年、数字、固有名詞、肩書、法律名、因果関係、想定される反論を足さない
@@ -597,6 +650,8 @@ def find_problems(digest, size, article, facts):
     written, given = draft_text(digest), "\n".join(facts)
     for year in sorted(set(re.findall(r"(?:19|20)\d\d(?=年)", written)) - set(re.findall(r"\d{4}", given))):
         problems.append(f"材料にない「{year}年」が書かれていた。削除する")
+    if "成育者" in written:
+        problems.append("「成育者」は誤訳。「成人」に直す")
     if "専門家" in written and not re.search(r"専門家|expert|specialist", given, re.I):
         problems.append("材料にない「専門家」という肩書が書かれていた。削除する")
     # 割合の分母の取り違え：原文に絞り込みの言葉がないのに「そのうち○%」と書いていないか
@@ -625,6 +680,83 @@ def find_problems(digest, size, article, facts):
     if len(digest.glossary) < 2:
         problems.append("glossary が2個に足りなかった")
     return problems
+
+
+def numbers_in(text):
+    """文章の中の数字を集める。全角・半角と桁区切りの違いはならす。"""
+    text = unicodedata.normalize("NFKC", text).replace(",", "")
+    return {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)}
+
+
+# 画像に収まる文字数の上限（プロンプトの指示より少しだけ余裕を持たせる）
+GRAPHIC_LIMITS = {
+    "headline": 28, "note": 42, "myth": 34, "myth_answer": 40, "number_label": 30, "bars_label": 36,
+}
+
+
+# 「世間ではこう思われている」と紹介する言い方。根拠の原文にこれがなければ、通説の作り話とみなす
+COMMON_BELIEF = re.compile(
+    r"思われが|思われてい|思いがち|思い込|考えられが|イメージ|思い浮か|誤解|通説|定説|常識"
+    r"|to mind|myth|misconception|conventional wisdom|contrary to|commonly|widely (?:believed|assumed|thought|seen)"
+    r"|often (?:thought|assumed|believed|seen)|(?:many|most) (?:people )?(?:think|believe|assume)"
+    r"|(?:might|may) (?:think|assume|expect)",
+    re.I,
+)
+
+
+def check_graphic(graphic, facts):
+    """画像用データを原文と照合し、確かめられた項目だけで型を決める。(データ, 問題点) を返す。
+
+    材料にない数字や誤訳が残っているときは、画像を作らないようデータを None にする。
+    よくあるイメージ → 数字 → 要点 の順に試し、根拠がなければ次の型にする。
+    """
+    problems = []
+    given = "\n".join(facts)
+    originals = normalize("\n".join(l[6:] for l in given.splitlines() if l.startswith("  原文: ")))
+    known = numbers_in(given)
+
+    def quoted(evidence):
+        return len(normalize(evidence)) >= 10 and normalize(evidence) in originals
+
+    for name, limit in GRAPHIC_LIMITS.items():
+        if len(getattr(graphic, name)) > limit:
+            problems.append(f"graphic の {name} が長すぎる（{len(getattr(graphic, name))}文字）")
+    if len(graphic.points) != 3 or any(len(p) > 28 for p in graphic.points):
+        problems.append("graphic の points は、24文字以内の文を3つにする")
+    if re.search(r"(?:分析|現状|影響|効果|動向|議論|広がり|関係|課題|調査|活動)$|をめぐる|に関する|について", graphic.headline):
+        problems.append(f"graphic の headline「{graphic.headline}」は題名になっている。結論が分かる文にする")
+    texts = [getattr(graphic, name) for name in GRAPHIC_LIMITS] + graphic.points
+    unsafe = "成育者" in "".join(texts)
+    for number in sorted(set().union(*map(numbers_in, texts)) - known):
+        problems.append(f"graphic に、材料で確認できない数字「{number:g}」があった。削除する")
+        unsafe = True
+
+    # 比べる棒は、割合が2つとも材料にあるときだけ使う
+    bars = graphic.bars
+    if bars and (len(bars) != 2 or any(b.value not in known or not 0 <= b.value <= 100 for b in bars)):
+        problems.append("graphic の bars は、材料にある割合を2つ入れるか、空にする")
+        bars = []
+    data = {
+        "kind": "points",
+        "bars": [b.model_dump() for b in bars],
+        **graphic.model_dump(exclude={"bars"}),
+    }
+    if graphic.number:
+        value = numbers_in(graphic.number)
+        if len(value) == 1 and quoted(graphic.number_evidence) and value <= numbers_in(graphic.number_evidence):
+            data["kind"] = "number"
+        else:
+            problems.append("graphic の number が、number_evidence の原文で確認できなかった。空にするか、根拠を直す")
+    if graphic.myth:
+        if (
+            quoted(graphic.myth_evidence)
+            and COMMON_BELIEF.search(graphic.myth_evidence)
+            and graphic.myth_answer
+        ):
+            data["kind"] = "myth"
+        else:
+            problems.append("graphic の myth は、世間の見方として原文に書かれていなかった。空にする")
+    return None if unsafe else data, problems
 
 
 def remove_excuses(digest, facts):
@@ -702,7 +834,7 @@ def analyze(client, article, experts, today):
                 title=article["title"],
                 facts="\n".join(facts),
             ),
-            Digest,
+            DigestWithGraphic,
         )
         digest.deep_dive = [p.strip() for p in digest.deep_dive if p.strip()]
         if not digest.summary_bullets or not digest.deep_dive:
@@ -718,7 +850,13 @@ def analyze(client, article, experts, today):
     points = review.unclear_points[:5]
     for point in points:
         print(f"[読者の疑問] 「{point.quote}」→ {point.question}")
-    problems = find_problems(draft, size, article, facts)
+    # 材料が少ない記事は、画像にすると中身が薄くなるので作らない
+    wants_image = bool(size["limits"])
+    graphic, graphic_problems = check_graphic(draft.graphic, facts)
+    article["graphic"] = graphic if wants_image else None
+    if not wants_image:
+        graphic_problems = []
+    problems = find_problems(draft, size, article, facts) + graphic_problems
     if not points and not problems:
         return
 
@@ -726,6 +864,7 @@ def analyze(client, article, experts, today):
     notes = [f"「{p.quote}」について読者の疑問: {p.question}" for p in points] + problems
     article["digest"] = write(
         "\n# 前回の下書き\n" + draft_text(draft)
+        + "\n■graphic\n" + draft.graphic.model_dump_json()
         + "\n\n# 前回の下書きの問題点（今回は必ず直す）\n- " + "\n- ".join(notes)
         + "\n- 読者の疑問には、background や本文の中で、最初にその話が出る場所で答える"
         + "\n- 用語、理論、有名な問題の意味を聞かれたら、一般的な知識で1文だけ説明する"
@@ -733,7 +872,9 @@ def analyze(client, article, experts, today):
         "「明らかにされていない」「確認できない」のような断り書きはしない\n"
     )
     remove_excuses(article["digest"], facts)
-    for problem in find_problems(article["digest"], size, article, facts):
+    graphic, graphic_problems = check_graphic(article["digest"].graphic, facts)
+    article["graphic"] = graphic if wants_image else None
+    for problem in find_problems(article["digest"], size, article, facts) + graphic_problems:
         print(f"[書式の確認] {problem}", file=sys.stderr)
 
 
@@ -761,6 +902,8 @@ def apply_cache(articles, cache, now):
         if article["done"] and entry["digest"]:
             article["digest"] = Digest(**entry["digest"])
             article["linked"] = entry["linked"]
+            # 画像の仕組みを入れる前に作った解説には、画像用データがない
+            article["graphic"] = entry.get("graphic")
 
 
 def save_cache(articles, cache, now):
@@ -772,7 +915,8 @@ def save_cache(articles, cache, now):
         cache[article_id(article)].update(
             version=CACHE_VERSION,
             title=article["title"],
-            digest=digest.model_dump() if digest else None,
+            digest=digest.model_dump(exclude={"graphic"}) if digest else None,
+            graphic=article.get("graphic"),
             linked=[
                 {"host": page["host"], "url": page["url"]}
                 for page in article.get("linked", [])
@@ -898,6 +1042,10 @@ button:hover { border-color: var(--accent); }
 h2 { margin: 0; font-size: clamp(1.45rem, 4vw, 1.6rem); font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
 .original-title { margin: 6px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
 .card-body { margin-top: 22px; }
+/* 記事ごとの画像。height: auto で縦横の比率を保つ */
+.graphic { margin: 0 0 26px; }
+.graphic img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+.graphic figcaption { margin-top: 6px; color: var(--muted); font-size: .78rem; }
 h3 { margin: 0; font-size: .95rem; }
 
 /* 既読：薄くして、本文を折りたたむ */
@@ -1115,6 +1263,57 @@ def render_notice(article):
     return f'\n        <p class="references">{html.escape(notice)}</p>' if notice else ""
 
 
+def add_images(articles):
+    """記事ごとの画像を作る。失敗しても、画像なしで記事の更新を続ける。"""
+    # 出典と日付はAIに書かせず、記事データから入れる
+    items = [
+        {
+            **a["graphic"],
+            "id": article_id(a),
+            "category": a["source"]["category"],
+            "category_label": CATEGORIES[a["source"]["category"]],
+            "source": a["source"]["name"],
+            "date": f'{a["published"].astimezone(JST):%Y/%m/%d}' if a["published"] else "",
+        }
+        for a in articles
+        if a.get("graphic")
+    ]
+    if os.environ.get("NO_IMAGES"):
+        print("[画像なし] 日本語フォントを用意できなかったため、画像を作りません", file=sys.stderr)
+        return
+    try:
+        from make_images import make_images  # Playwrightが使えなくても、ほかの処理は動くようにここで読む
+
+        made = make_images(items, IMAGE_DIR)
+    except Exception as error:
+        print(f"[画像なし] {error}", file=sys.stderr)
+        return
+    print(f"画像: {len(items)}件中{len(made)}件を作成")
+    for article in articles:
+        article["has_image"] = article_id(article) in made
+
+
+def render_image(article):
+    """カードの先頭に出す画像。目の見えない人にも伝わるよう、内容を alt に文章で入れる。"""
+    if not article.get("has_image"):
+        return ""
+    g = article["graphic"]
+    if g["kind"] == "myth":
+        parts = [f"よくあるイメージ: {g['myth']}", f"この記事が伝えていること: {g['myth_answer']}"]
+    elif g["kind"] == "number":
+        parts = [g["headline"], f"{g['number_label']}: {g['number']}{g['number_unit']}"]
+    else:
+        parts = [g["headline"], *g["points"]]
+    if g["kind"] != "points":
+        parts += [f"{bar['label']} {bar['value']:g}%" for bar in g["bars"]]
+    alt = html.escape("。".join(part for part in [*parts, g["note"]] if part))
+    return f"""
+        <figure class="graphic">
+          <img src="images/{article_id(article)}.png" width="1200" height="630" loading="lazy" alt="{alt}">
+          <figcaption>AIが作成した画像です。正確な内容は元記事をご確認ください。</figcaption>
+        </figure>"""
+
+
 def render_card(article):
     """記事1件分のカードを作る。外部から来た文字は必ず escape で無害化する。"""
     esc = html.escape
@@ -1142,7 +1341,7 @@ def render_card(article):
         <button type="button" class="read-toggle">既読にする</button>
       </div>
       <h2>{esc(title)}</h2>{original}
-      <div class="card-body">
+      <div class="card-body">{render_image(article)}
         {render_digest(article["digest"])}
         <a class="link" href="{esc(article["url"])}" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>{render_references(article)}{render_notice(article)}
       </div>
@@ -1210,7 +1409,8 @@ def main():
     # 全滅したときは異常終了し、前日の index.html を壊さず残す
     if not articles:
         sys.exit("エラー: 記事を1件も取得できませんでした")
-    cache = load_cache()
+    # 試作では、保存済みの解説を使わずに毎回作り直す
+    cache = {} if args.only else load_cache()
     apply_cache(articles, cache, now)
     if not args.no_ai:
         today = now.astimezone(JST).strftime("%Y年%m月%d日")
@@ -1222,6 +1422,7 @@ def main():
     if not args.no_ai and not args.only:
         save_cache(articles, cache, now)
 
+    add_images(articles)
     name = "preview.html" if args.no_ai else "prototype.html" if args.only else "index.html"
     output = ROOT / name
     output.write_text(

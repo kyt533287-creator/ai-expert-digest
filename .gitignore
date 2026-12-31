@@ -4,6 +4,10 @@
 # 見た目確認用の出力（--no-ai）
 preview.html
 prototype.html
+# 記事ごとの画像（毎回作り直す）、公開用にまとめたフォルダ、デザインの試作
+images/
+_site/
+prototype/
 # Pythonの一時ファイル・仮想環境
 __pycache__/
 .venv/

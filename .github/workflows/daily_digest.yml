@@ -7,9 +7,8 @@ on:
   # GitHubの画面から手動でも実行できるようにする
   workflow_dispatch:
 
-# index.html と保存データ（data）をコミット＆プッシュするための書き込み権限
-permissions:
-  contents: write
+# 権限は、必要なジョブにだけ与える
+permissions: {}
 
 # 手動実行と定期実行が重なっても、同時に走らせない
 concurrency:
@@ -20,6 +19,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # index.html と保存データ（data）をコミット＆プッシュするための書き込み権限
+    permissions:
+      contents: write
     steps:
       - name: リポジトリを取得
         uses: actions/checkout@v7
@@ -32,6 +34,11 @@ jobs:
 
       - name: ライブラリをインストール
         run: pip install -r requirements.txt
+
+      - name: 画像用の日本語フォントを用意
+        # 失敗したら文字化けした画像を載せないよう、画像なしで続ける
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk) || echo "NO_IMAGES=1" >> "$GITHUB_ENV"
 
       - name: ダイジェストを生成
         env:
@@ -53,3 +60,30 @@ jobs:
           # 実行中に別の変更が入っていても、その上に積み直してから送る
           git pull --rebase
           git push
+
+      # 公開するのはページと画像だけ。画像はGitに入れず、ここで直接サイトへ渡す
+      - name: 公開するファイルをまとめる
+        run: |
+          mkdir -p _site images
+          cp index.html _site/
+          cp -r images _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # サイトを公開するための権限
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: サイトを公開
+        id: deployment
+        uses: actions/deploy-pages@v5

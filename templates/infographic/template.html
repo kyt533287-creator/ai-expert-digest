@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>インフォグラフィック</title>
+<!-- Tailwindが書き出したCSS。scripts/make_images.py がここに埋め込む -->
+<style>/*__CSS__*/</style>
+</head>
+<!-- 文字は data-field、棒は data-bars の場所へ、下のスクリプトがJSONから流し込む -->
+<body class="relative flex h-[630px] w-[1200px] flex-col overflow-hidden bg-paper px-16 py-10 font-sans text-ink">
+
+  <!-- 共通：分類 -->
+  <p class="flex items-center gap-3 text-[28px] font-bold leading-none text-accent">
+    <span class="size-5 bg-accent"></span><span data-field="category_label"></span>
+  </p>
+
+  <!-- 型1：よくあるイメージ → 分かったこと -->
+  <main data-kind="myth" class="flex flex-1 flex-col justify-between pt-5 pb-5" hidden>
+    <div class="grid grid-cols-[400px_1fr] items-stretch">
+      <div class="flex flex-col gap-3 border-y-2 border-line py-5 pr-8">
+        <p class="text-[26px] font-bold text-muted">よくあるイメージ</p>
+        <p data-field="myth" class="text-[31px] leading-[1.45] text-muted"></p>
+      </div>
+      <div class="flex flex-col gap-3 bg-accent px-9 py-5 text-paper">
+        <p class="text-[26px] font-bold">この記事が伝えていること</p>
+        <p data-field="myth_answer" class="text-[40px] font-bold leading-[1.3]"></p>
+      </div>
+    </div>
+    <div class="flex flex-col gap-3">
+      <p data-field="bars_label" class="text-[26px] font-bold"></p>
+      <div data-bars="rows" class="flex flex-col gap-2"></div>
+      <p data-field="note" class="text-[24px] text-muted"></p>
+    </div>
+  </main>
+
+  <!-- 型2：大きな数字 -->
+  <main data-kind="number" class="flex flex-1 flex-col justify-between pt-6 pb-6" hidden>
+    <h1 data-field="headline" class="text-[44px] font-bold leading-[1.3]"></h1>
+    <div class="flex items-end gap-8">
+      <p class="shrink-0 font-bold leading-[.8] text-accent"><span data-field="number" class="text-[210px] tracking-[-.04em]"></span><span data-field="number_unit" class="text-[96px]"></span></p>
+      <p data-field="number_label" class="pb-1 text-[34px] font-bold leading-[1.35]"></p>
+    </div>
+    <div class="flex flex-col gap-4">
+      <div data-bars="stack" class="flex gap-[3px]"></div>
+      <div data-bars="rows" class="flex flex-col gap-2"></div>
+      <p data-field="note" class="text-[27px]"></p>
+    </div>
+  </main>
+
+  <!-- 型3：要点 -->
+  <main data-kind="points" class="flex flex-1 flex-col justify-between pt-6 pb-6" hidden>
+    <div>
+      <h1 data-field="headline" class="text-[56px] font-bold leading-[1.25]"></h1>
+    </div>
+    <ul data-list="points" class="border-t-2 border-line"></ul>
+    <p data-field="note" class="text-[26px] text-muted"></p>
+  </main>
+
+  <!-- 共通：出典 -->
+  <footer class="flex items-baseline justify-between border-t-2 border-ink pt-4 text-[24px] leading-none">
+    <p>出典：<span data-field="source"></span>　<span data-field="date"></span></p>
+    <p class="font-bold">AI Expert Digest</p>
+  </footer>
+
+  <!-- 記事のデータ（JSON）。make_images.py がここに埋め込む -->
+  <script id="data" type="application/json">/*__DATA__*/</script>
+  <script>
+    const data = JSON.parse(document.getElementById("data").textContent);
+    document.body.dataset.category = data.category;           // 分類ごとの色を切り替える
+    const main = document.querySelector(`[data-kind="${data.kind}"]`);
+    main.hidden = false;
+    // textContent で入れるので、データにHTMLが混じっていても命令としては動かない
+    const make = (tag, classes, text = "") =>
+      Object.assign(document.createElement(tag), { className: classes, textContent: text });
+    for (const place of document.querySelectorAll("[data-field]"))
+      place.textContent = data[place.dataset.field] ?? "";
+    // 使わない部品は場所ごと消す
+    if (!data.bars.length) main.querySelectorAll("[data-bars], [data-field=bars_label]").forEach((el) => el.remove());
+    // 桁の多い数字は、横幅600pxに収まるまで小さくする
+    const digits = main.querySelector('[data-field="number"]');
+    for (let size = 210; digits && size > 90 && digits.parentElement.offsetWidth > 600; size -= 10) {
+      digits.style.fontSize = size + "px";
+      digits.nextElementSibling.style.fontSize = size * 0.46 + "px";
+    }
+    // 2つの割合を足して100%なら1本の帯に、そうでなければ2本の棒にする
+    const whole = data.kind === "number" && Math.abs(data.bars.reduce((sum, b) => sum + b.value, 0) - 100) < 0.2;
+    main.querySelector(`[data-bars="${whole ? "rows" : "stack"}"]`)?.remove();
+
+    // 横棒：0〜100%を同じ物差しで比べる
+    main.querySelector('[data-bars="rows"]')?.append(...data.bars.map((bar, i) => {
+      const row = make("div", "grid grid-cols-[200px_1fr_130px] items-center gap-4");
+      const track = make("div", "h-7 bg-line/60");
+      const fill = make("div", `h-full rounded-r-[4px] ${i ? "bg-neutral" : "bg-accent"}`);
+      fill.style.width = bar.value + "%";
+      track.append(fill);
+      row.append(make("p", "text-[28px] font-bold leading-none", bar.label), track,
+        make("p", "text-right text-[36px] font-bold leading-none tabular-nums", bar.value + "%"));
+      return row;
+    }));
+    // 帯：全体を100%としたときの内訳
+    main.querySelector('[data-bars="stack"]')?.append(...data.bars.map((bar, i) => {
+      const part = make("div", `flex h-14 items-center px-5 text-[28px] font-bold ${i ? "bg-line text-ink" : "bg-accent text-paper"}`,
+        `${bar.label}　${bar.value}%`);
+      part.style.flex = bar.value;
+      return part;
+    }));
+    main.querySelector('[data-list="points"]')?.append(...data.points.map((text) => {
+      const item = make("li", "flex items-center gap-5 border-b-2 border-line py-[14px] text-[36px] font-bold leading-[1.3]");
+      item.append(make("span", "size-4 shrink-0 bg-accent"), make("span", "", text));
+      return item;
+    }));
+  </script>
+</body>
+</html>

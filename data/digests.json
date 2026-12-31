@@ -559,7 +559,35 @@
     }
    ]
   },
-  "linked": []
+  "linked": [],
+  "graphic": {
+   "kind": "myth",
+   "headline": "筋トレが有酸素運動よりも、うつ症状の軽減に効果的",
+   "points": [
+    "筋トレは有酸素運動などに比べうつ症状のわずかな軽減と関連",
+    "レジスタンス訓練を行った人の51.6%が寛解を達成した",
+    "短めでより頻繁なトレーニングが症状の改善に関連していた"
+   ],
+   "note": "寛解率の数値は全体的な分析よりも少ない参加者に基づく",
+   "myth": "心の健康のための運動といえばランニングやサイクリング",
+   "myth_answer": "うつ症状の軽減では、筋トレのほうがわずかに効果が大きい傾向",
+   "myth_evidence": "running or cycling might be the first activities that spring to mind. But lifting weights might be even better",
+   "number": "51.6",
+   "number_unit": "%",
+   "number_label": "レジスタンス訓練を行った人の寛解の割合",
+   "number_evidence": "Among those who did resistance training, 51.6% achieved remission, compared with 33.9% of those assigned to other activities.",
+   "bars": [
+    {
+     "label": "筋トレ",
+     "value": 51.6
+    },
+    {
+     "label": "他の活動",
+     "value": 33.9
+    }
+   ],
+   "bars_label": "活動別の寛解を達成した人の割合"
+  }
  },
  "a72486fb933b6": {
   "first_seen": "2026-12-31T12:20:04.799901+00:00",
@@ -629,7 +657,26 @@
     }
    ]
   },
-  "linked": []
+  "linked": [],
+  "graphic": {
+   "kind": "number",
+   "headline": "教員の平日1週間の労働時間は58時間59分",
+   "points": [
+    "日教組が調査結果を公表した",
+    "月換算の時間外労働は80時間56分",
+    "実際の平均休憩時間は12.0分"
+   ],
+   "note": "2018年の調査開始以来で最小となったが依然として長時間労働が続く",
+   "myth": "",
+   "myth_answer": "",
+   "myth_evidence": "",
+   "number": "58",
+   "number_unit": "時間59分",
+   "number_label": "教員の平日1週間の労働時間の平均",
+   "number_evidence": "平日1週間の労働時間は58時間59分で2018年の調査開始以来で最小だったが",
+   "bars": [],
+   "bars_label": ""
+  }
  },
  "a6faf6654b6d1": {
   "first_seen": "2026-12-31T12:20:04.799901+00:00",
@@ -783,6 +830,25 @@
      "description": "特定の支持政党を持たない人々のこと。選挙などの際にどの政党に投票するかをその都度決めることが多い。"
     }
    ]
+  },
+  "graphic": {
+   "kind": "number",
+   "headline": "アメリカ人の84%が生涯でコンサートを経験",
+   "points": [
+    "大半のアメリカ人が生涯でコンサートを経験した。",
+    "40%が前年の12ヶ月間にコンサートに行った。",
+    "62%が生涯で楽器を演奏したことがある。"
+   ],
+   "note": "調査は9,916人の成人に実施された",
+   "myth": "",
+   "myth_answer": "",
+   "myth_evidence": "",
+   "number": "84",
+   "number_unit": "%",
+   "number_label": "生涯でコンサートに行ったことがあるアメリカ人の割合",
+   "number_evidence": "Most Americans (84%) have gone to a music performance or concert at some point in their lives",
+   "bars": [],
+   "bars_label": ""
   }
  },
  "ad71e137bdbb2": {
