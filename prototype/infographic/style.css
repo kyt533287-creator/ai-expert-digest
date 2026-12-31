@@ -24,4 +24,4 @@
 [hidden] { display: none !important; }
 /* 日本語を文節の切れ目で改行し、行の長さをそろえる */
 body { word-break: auto-phrase; }
-h1, [data-field="myth_answer"], [data-field="myth"] { text-wrap: balance; }
+h1, [data-field="number_label"], [data-field="myth_answer"], [data-field="myth"] { text-wrap: balance; }

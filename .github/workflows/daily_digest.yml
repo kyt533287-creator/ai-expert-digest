@@ -28,7 +28,7 @@ jobs:
       - name: 5件を試作
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/generate_digest.py --only the_conversation,jil_domestic,jil_foreign,pew_research,war_on_the_rocks
+        run: python scripts/generate_digest.py --only the_conversation,jil_domestic,jil_foreign,pew_research,war_on_the_rocks,eff_deeplinks
       - name: 画像を作る
         env:
           BROWSER: chrome

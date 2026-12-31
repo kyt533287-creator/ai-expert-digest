@@ -353,6 +353,9 @@ FACTS_PROMPT = """あなたは専門分野の一次情報を扱う調査担当�
 - 話の流れが分かる順に10〜15個。次のものを、記事にあるかぎり必ず含める
   - そもそも何が起きたのか（いつ、誰が、何をしたか） / 登場する人や組織は何者か
   - 著者は誰で、どんな立場か / 何を問題視しているか / その背景や根拠 / 具体例 / 実務や暮らしへの影響 / 結論や提案
+- 次の2つは、記事にあれば必ず事実に含める
+  - 世間の見方や思い込みを紹介している文（「まず思い浮かぶのは〜」「〜と思われがちだ」など。記事の冒頭に多い）
+  - 数字や結論の限界を述べた文（「少人数の結果である」「注意して解釈すべき」など）。どの数字についての限界かも書く
 - fact: 記事に書かれている事実を1〜2文、120文字以内の平易な「だ・である」調で書く
 - 著者の意見や予測は「著者は〜と主張している」のように、誰の意見か分かる形で書く
 - 年、肩書、職業は、evidence に抜き書きした原文に書かれているときだけ書く。文脈や知識から推測しない
@@ -421,7 +424,7 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 - 背景、技術的・法的な根拠、具体例、実務や暮らしへの影響、結論の順に、話がつながるように書く
 - 文末は必ず「だ・である」調（「です・ます」は禁止）。知的で分かりやすい文章にする。皮肉や冗談は入れない。難しい言葉はその場で言い換える
 - 英語の直訳を避け、新聞の解説記事のような自然な日本語にする。カタカナ語は、広く定着したもの以外は言い換える
-  （例: サイロ化された→切り離された / アクター→勢力 / エンパワーする→力を与える /
+  （例: adults→成人 / サイロ化された→切り離された / アクター→勢力 / エンパワーする→力を与える /
   ライセンスプレート→ナンバープレート / グレーダー→採点プログラム / エグゼクティブディレクター→事務局長）
 - 「〜が見出されている」のような、誰がしたのか分からない受け身を避け、主語をはっきり書く
 - 専門用語が初めて出るときは、用語集に任せず、その場で意味を先に言う
@@ -444,15 +447,18 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 
 # graphic（記事を1枚の画像にまとめるデータ）
 - 画像だけを見た人が誤解しないように書く。使わない項目は空文字 "" か空の配列にする。無理に埋めない
-- headline: 記事の要点を言い切る見出し。24文字以内。題名の繰り返しや、原文より強い言葉は使わない
-- points: 記事が伝えている要点を必ず3つ。1つ24文字以内で、それだけ読んで意味が通る文にする
-- note: 誤解を防ぐための条件や限界（対象、調査の規模、反対の見方など）。38文字以内。一覧になければ ""
+- headline: 記事の結論を、主語と述語のある文で言う見出し。24文字以内。原文より強い言葉は使わない
+  悪い例: 看護師の夜勤と現状の分析（何の話かだけで、結論が分からない）
+  良い例: 2交替の病棟の割合が、過去最高に
+- points: 記事が伝えている要点を必ず3つ。1つ24文字以内で、誰が・何が、を省かず、それだけ読んで意味が通る文にする
+- note: 画像に載せる数字や結論そのものの限界や条件。38文字以内。一覧に限界を述べた事実があれば、それを優先する。
+  別の数字についての説明（全体の調査人数など）を、載せる数字の説明のように書かない。一覧になければ ""
 - myth: 世間のよくあるイメージ。原文が「〜と思われがち」「まず思い浮かぶのは」のように、
   世間の見方として紹介しているときだけ書く。30文字以内。誰か一人の意見や、記事が批判している相手の主張は当てはまらない
 - myth_answer: myth に対して記事が伝えていること。34文字以内。「わずかに」「傾向」などの条件を省かない
 - myth_evidence: myth の根拠。一覧の「原文:」から連続した部分を一字一句そのまま写す
-- number: 記事の中心となる数字を1つだけ、単位を除いて算用数字で書く（例: 56.7）。
-  調査の人数や日付のような脇役の数字しかないときは ""
+- number: headline の結論を直接裏付ける数字を1つだけ、単位を除いて算用数字で書く（例: 56.7）。
+  調査の人数、日付、記事の一部で触れただけの調査結果は脇役なので使わない。その場合は ""
 - number_unit: 単位（例: %、人、時間）。number_label: 何の数字かを、誰の中での割合かも含めて26文字以内で書く
 - number_evidence: number を含む根拠。一覧の「原文:」から連続した部分を一字一句そのまま写す
 - bars: number や myth_answer と直接比べられる割合（%）があるときだけ、比べる2つを入れる。
@@ -642,6 +648,8 @@ def find_problems(digest, size, article, facts):
     written, given = draft_text(digest), "\n".join(facts)
     for year in sorted(set(re.findall(r"(?:19|20)\d\d(?=年)", written)) - set(re.findall(r"\d{4}", given))):
         problems.append(f"材料にない「{year}年」が書かれていた。削除する")
+    if "成育者" in written:
+        problems.append("「成育者」は誤訳。「成人」に直す")
     if "専門家" in written and not re.search(r"専門家|expert|specialist", given, re.I):
         problems.append("材料にない「専門家」という肩書が書かれていた。削除する")
     # 割合の分母の取り違え：原文に絞り込みの言葉がないのに「そのうち○%」と書いていないか
@@ -702,6 +710,8 @@ def check_graphic(graphic, facts):
             problems.append(f"graphic の {name} が長すぎる（{len(getattr(graphic, name))}文字）")
     if len(graphic.points) != 3 or any(len(p) > 28 for p in graphic.points):
         problems.append("graphic の points は、24文字以内の文を3つにする")
+    if re.search(r"(?:分析|現状|影響|効果|動向|議論|広がり|関係|課題|調査|活動)$|をめぐる|に関する|について", graphic.headline):
+        problems.append(f"graphic の headline「{graphic.headline}」は題名になっている。結論が分かる文にする")
     texts = [getattr(graphic, name) for name in GRAPHIC_LIMITS] + graphic.points
     for number in sorted(set().union(*map(numbers_in, texts)) - known):
         problems.append(f"graphic に、材料で確認できない数字「{number:g}」があった。削除する")
@@ -787,7 +797,7 @@ def analyze(client, article, experts, today):
     if not facts:
         raise ValueError("原文と一致する事実がありませんでした")
 
-    size = choose_size(article, facts)
+    size = article["size"] = choose_size(article, facts)
     facts = known_people(article, experts) + facts
 
     def write(retry=""):
@@ -1339,7 +1349,8 @@ def main():
                 "url": a["url"], "title": a["title"], **a["graphic"],
             }
             for a in articles
-            if a.get("graphic")
+            # 材料が少ない記事は、画像にすると中身が薄くなるので作らない
+            if a.get("graphic") and a["size"]["limits"]
         ]
         (ROOT / "prototype/infographic/data.json").write_text(
             json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n"
