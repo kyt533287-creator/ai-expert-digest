@@ -692,6 +692,16 @@ GRAPHIC_LIMITS = {
 }
 
 
+# 「世間ではこう思われている」と紹介する言い方。根拠の原文にこれがなければ、通説の作り話とみなす
+COMMON_BELIEF = re.compile(
+    r"思われが|思われてい|思いがち|思い込|考えられが|イメージ|思い浮か|誤解|通説|定説|常識"
+    r"|to mind|myth|misconception|conventional wisdom|contrary to|commonly|widely (?:believed|assumed|thought|seen)"
+    r"|often (?:thought|assumed|believed|seen)|(?:many|most) (?:people )?(?:think|believe|assume)"
+    r"|(?:might|may) (?:think|assume|expect)",
+    re.I,
+)
+
+
 def check_graphic(graphic, facts):
     """画像用データを原文と照合し、確かめられた項目だけで型を決める。(データ, 問題点) を返す。
 
@@ -733,10 +743,14 @@ def check_graphic(graphic, facts):
         else:
             problems.append("graphic の number が、number_evidence の原文で確認できなかった。空にするか、根拠を直す")
     if graphic.myth:
-        if quoted(graphic.myth_evidence) and graphic.myth_answer:
+        if (
+            quoted(graphic.myth_evidence)
+            and COMMON_BELIEF.search(graphic.myth_evidence)
+            and graphic.myth_answer
+        ):
             data["kind"] = "myth"
         else:
-            problems.append("graphic の myth の根拠が原文で確認できなかった。空にする")
+            problems.append("graphic の myth は、世間の見方として原文に書かれていなかった。空にする")
     return data, problems
 
 
