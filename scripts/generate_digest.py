@@ -177,7 +177,7 @@ class Digest(BaseModel):
 
     title_ja: str
     summary_bullets: list[str]
-    deep_dive: str
+    deep_dive: list[str]  # 1要素が1段落。改行記号の書き損じを防ぐため、文章1本にはしない
     glossary: list[GlossaryItem]
 
 
@@ -219,7 +219,8 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 次の「事実の一覧」だけを材料に、日本語の解説を作ってください。
 
 # title_ja
-- 記事タイトルの自然な日本語訳。内容が伝わるように言葉を補ってよいが、煽らない
+- 記事タイトルの自然な日本語訳。原題の意味や言い回しを生かし、別のタイトルに作り替えない
+- 原題だけでは内容が伝わらないときは、「：」の後に短い説明を補ってよい。煽らない
 
 # summary_bullets（ざっくり言うと）
 - deep_dive と同じく、直訳でない平易な日本語で書く
@@ -229,9 +230,9 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 
 # deep_dive（深掘り解説）
 - {length}
-- 段落と段落の間には改行を2つ入れる。見出しや箇条書きは使わない
+- 配列の1要素に1段落を入れる。見出し、箇条書き、改行は使わない
 - 背景、技術的・法的な根拠、具体例、実務や暮らしへの影響、結論の順に、話がつながるように書く
-- 「だ・である」調の、知的で分かりやすい文章。皮肉や冗談は入れない。難しい言葉はその場で言い換える
+- 文末は必ず「だ・である」調（「です・ます」は禁止）。知的で分かりやすい文章にする。皮肉や冗談は入れない。難しい言葉はその場で言い換える
 - 英語の直訳を避け、新聞の解説記事のような自然な日本語にする。カタカナ語は、広く定着したもの以外は言い換える
   （例: サイロ化された→切り離された / アクター→勢力 / エンパワーする→力を与える /
   ライセンスプレート→ナンバープレート / グレーダー→採点プログラム / エグゼクティブディレクター→事務局長）
@@ -290,11 +291,6 @@ def verify_facts(facts, body):
     return verified
 
 
-def split_paragraphs(text):
-    """解説文を段落のリストに分ける。"""
-    return [line.strip() for line in re.split(r"\n+", text) if line.strip()]
-
-
 def make_client(api_key):
     """Geminiに接続する係を作る。混雑時は間隔を空けて自動で再挑戦する。"""
     return genai.Client(
@@ -326,12 +322,14 @@ def ask_json(client, prompt, schema):
 
 
 def find_problems(digest, long_enough):
-    """長さや項目数が注文どおりかを調べ、問題点を文章で返す。"""
-    if not long_enough:
-        return []
+    """文体、長さ、項目数が注文どおりかを調べ、問題点を文章で返す。"""
     problems = []
-    length = len("".join(split_paragraphs(digest.deep_dive)))
-    paragraphs = len(split_paragraphs(digest.deep_dive))
+    if re.search(r"(?:です|ます|ました|ません)。", "".join(digest.deep_dive)):
+        problems.append("deep_dive が「です・ます」調だった。「だ・である」調にする")
+    if not long_enough:
+        return problems
+    text = "".join(digest.deep_dive)
+    length, paragraphs = len(text), len(digest.deep_dive)
     if not DEEP_DIVE_RANGE[0] <= length <= DEEP_DIVE_RANGE[1]:
         problems.append(f"deep_dive が{length}文字だった。800〜1000文字にする")
     if not 4 <= paragraphs <= 5:
@@ -395,7 +393,7 @@ def analyze(client, article):
             break
         print(f"[書式の確認] {' / '.join(problems)}", file=sys.stderr)
 
-    if not digest.summary_bullets or not digest.deep_dive.strip():
+    if not digest.summary_bullets or not any(digest.deep_dive):
         raise ValueError("解説が空でした")
     article["digest"] = digest
 
@@ -623,7 +621,7 @@ def render_digest(digest):
         return '<p class="nodigest">解説を作成できませんでした。元記事をご覧ください。</p>'
     esc = html.escape
     bullets = "".join(f"<li>{esc(line)}</li>" for line in digest.summary_bullets[:4])
-    paragraphs = "".join(f"<p>{esc(p)}</p>" for p in split_paragraphs(digest.deep_dive))
+    paragraphs = "".join(f"<p>{esc(p)}</p>" for p in digest.deep_dive)
     terms = "".join(
         f"<dt>{esc(item.term)}</dt><dd>{esc(item.description)}</dd>"
         for item in digest.glossary[:4]
