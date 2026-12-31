@@ -919,7 +919,7 @@ footer p { margin: 0 0 6px; }
 <body>
 <header class="wrap">
   <h1>AI Expert Digest</h1>
-  <p class="lead">AI・サイエンス・法律・国際情勢の一次情報を、毎朝日本語で。</p>
+  <p class="lead">AI・サイエンス・法律・国際情勢・社会の一次情報を、毎朝日本語で。</p>
   <p class="updated">最終更新: $updated</p>
 </header>
 <nav aria-label="カテゴリで絞り込み">
