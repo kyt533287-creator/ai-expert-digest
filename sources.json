@@ -1,0 +1,148 @@
+{
+  "experts": [
+    {
+      "id": "simon_willison",
+      "name": "Simon Willison",
+      "category": "engineering",
+      "x_handle": "simonw",
+      "rss_url": "https://simonwillison.net/atom/everything/",
+      "language": "en",
+      "focus": "新モデルの実機検証、LLMツール・CLI開発、プロンプトインジェクション等の実践的セキュリティ"
+    },
+    {
+      "id": "sebastian_raschka",
+      "name": "Sebastian Raschka",
+      "category": "engineering",
+      "x_handle": "rasbt",
+      "rss_url": "https://magazine.sebastianraschka.com/feed",
+      "language": "en",
+      "focus": "LLMのアーキテクチャ解説、最新論文の図解、学習・ファインチューニング手法"
+    },
+    {
+      "id": "nathan_lambert",
+      "name": "Nathan Lambert",
+      "category": "engineering",
+      "x_handle": "natolambert",
+      "rss_url": "https://www.interconnects.ai/feed",
+      "language": "en",
+      "focus": "RLHF・ポストトレーニング、オープンソースモデル動向、AI開発の産業・政策分析"
+    },
+    {
+      "id": "hamel_husain",
+      "name": "Hamel Husain",
+      "category": "engineering",
+      "x_handle": "HamelHusain",
+      "rss_url": "https://hamel.dev/index.xml",
+      "language": "en",
+      "focus": "LLMの評価（Evals）、本番運用の泥臭い課題、実用的なAIエンジニアリング"
+    },
+    {
+      "id": "jan_leike",
+      "name": "Jan Leike",
+      "category": "safety",
+      "x_handle": "janleike",
+      "rss_url": "https://aligned.substack.com/feed",
+      "language": "en",
+      "focus": "AIアライメント、Scalable Oversight、AI安全研究の組織的・技術的課題"
+    },
+    {
+      "id": "dan_hendrycks",
+      "name": "Dan Hendrycks",
+      "category": "safety",
+      "x_handle": "hendrycks",
+      "rss_url": null,
+      "language": "en",
+      "focus": "AI安全性ベンチマーク、システムリスク、技術的な安全対策"
+    },
+    {
+      "id": "helen_toner",
+      "name": "Helen Toner",
+      "category": "policy_law",
+      "x_handle": "hlntnr",
+      "rss_url": null,
+      "language": "en",
+      "focus": "国際AIガバナンス、米中AI競争、半導体規制、政策研究"
+    },
+    {
+      "id": "taichi_kakinuma",
+      "name": "柿沼 太一",
+      "category": "policy_law",
+      "x_handle": "kakinuma_storia",
+      "rss_url": "https://storialaw.jp/blog/feed",
+      "language": "ja",
+      "focus": "日本のAI法務、生成AIと著作権、文化庁指針、契約・利用規約の実務"
+    },
+    {
+      "id": "nature_news",
+      "name": "Nature News",
+      "category": "science",
+      "x_handle": "Nature",
+      "rss_url": "https://www.nature.com/nature.rss",
+      "language": "en",
+      "focus": "査読論文ベースの科学ブレイクスルー、生命科学・物理・気候変動の一次速報"
+    },
+    {
+      "id": "quanta_magazine",
+      "name": "Quanta Magazine",
+      "category": "science",
+      "x_handle": "QuantaMagazine",
+      "rss_url": "https://api.quantamagazine.org/feed/",
+      "language": "en",
+      "focus": "数学・理論物理・生物学・計算機科学の基礎研究と深い専門解説"
+    },
+    {
+      "id": "derek_lowe",
+      "name": "Derek Lowe (In the Pipeline)",
+      "category": "science",
+      "x_handle": "Dereklowe",
+      "rss_url": "https://www.science.org/blogs/pipeline/feed",
+      "language": "en",
+      "focus": "創薬化学・バイオテクノロジー・臨床試験の現場研究者による一次検証と批評"
+    },
+    {
+      "id": "lawfare",
+      "name": "Lawfare",
+      "category": "law",
+      "x_handle": "lawfaremedia",
+      "rss_url": "https://www.lawfaremedia.org/rss.xml",
+      "language": "en",
+      "focus": "国家安全保障法、サイバー法、テック規制、米国の重要判例・立法の実務分析"
+    },
+    {
+      "id": "eff_deeplinks",
+      "name": "EFF Deeplinks",
+      "category": "law",
+      "x_handle": "EFF",
+      "rss_url": "https://www.eff.org/rss/updates.xml",
+      "language": "en",
+      "focus": "デジタル権利、プライバシー法、暗号・著作権・プラットフォーム規制の法的論点"
+    },
+    {
+      "id": "war_on_the_rocks",
+      "name": "War on the Rocks",
+      "category": "geopolitics",
+      "x_handle": "WarOnTheRocks",
+      "rss_url": "https://warontherocks.com/feed/",
+      "language": "en",
+      "focus": "外交・軍事・安全保障の実務家と研究者による地政学の一次分析"
+    },
+    {
+      "id": "adam_tooze",
+      "name": "Adam Tooze (Chartbook)",
+      "category": "geopolitics",
+      "x_handle": "adam_tooze",
+      "rss_url": "https://adamtooze.substack.com/feed",
+      "language": "en",
+      "focus": "経済史家の視点からの国際金融、マクロ経済、エネルギー、地政学の構造分析"
+    },
+    {
+      "id": "csis_analysis",
+      "name": "CSIS Analysis",
+      "category": "geopolitics",
+      "x_handle": "CSIS",
+      "rss_url": "https://www.csis.org/analysis/feed",
+      "language": "en",
+      "focus": "米中関係、インド太平洋の安全保障、経済安全保障・サプライチェーン規制"
+    }
+  ]
+}

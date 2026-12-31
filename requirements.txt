@@ -1,0 +1,6 @@
+# RSS/Atomフィードを読み解くライブラリ
+feedparser>=6.0.12,<7
+# Gemini API の公式SDK（Software Development Kit）
+google-genai>=3.12,<4
+# フィードをダウンロードするライブラリ（待ち時間の上限を付けるために使用）
+requests>=2.32,<3
