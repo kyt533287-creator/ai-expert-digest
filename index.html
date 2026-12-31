@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AI Expert Digest</title>
+<style>
+/* 色は最初にまとめて定義（デザイントークン）。ここを変えれば全体が変わる */
+:root {
+  --bg: #f3f5f4; --surface: #ffffff; --text: #17211e; --muted: #5a6863;
+  --line: #d9e0dd; --accent: #0b5f4e; --on-accent: #ffffff; --new: #b3261e;
+  --engineering: #1f5fae; --safety: #a34700; --policy_law: #7a3e9d;
+  --science: #0b6e58; --law: #8a5a00; --geopolitics: #ad2a50;
+}
+/* 端末がダークモードのときの色 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101614; --surface: #19211e; --text: #e8eeeb; --muted: #9dada7;
+    --line: #2d3834; --accent: #7fd6bf; --on-accent: #0c1f1a; --new: #ff9b90;
+    --engineering: #8fbdf5; --safety: #f5a870; --policy_law: #d0a3ec;
+    --science: #76d1b8; --law: #e2b95f; --geopolitics: #f799b3;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.8;
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 20px; }
+header { padding: 48px 0 24px; }
+h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.2; letter-spacing: -.02em; }
+.lead, .updated { margin: 8px 0 0; color: var(--muted); }
+.updated { font-size: .875rem; }
+
+/* フィルタタブ：スクロールしても上に残る。スマホでは横スクロール */
+nav { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-top: 10px; padding-bottom: 10px; }
+.tabs button {
+  flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line);
+  border-radius: 22px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: .9rem; cursor: pointer;
+}
+.tabs button:hover { border-color: var(--accent); }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* カード：画面幅に合わせて1〜3列に自動で並ぶ */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 20px; padding-top: 28px; padding-bottom: 40px; }
+.card { display: flex; flex-direction: column; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.card[hidden] { display: none; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: .8rem; color: var(--muted); }
+.category { font-weight: 700; }
+.new { padding: 0 8px; border: 1px solid var(--new); border-radius: 4px; color: var(--new); font-weight: 700; font-size: .72rem; }
+.author { margin: 12px 0 0; font-size: .875rem; font-weight: 700; }
+h2 { margin: 2px 0 14px; font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; }
+.summary { margin: 0 0 18px; padding-left: 1.1em; font-size: .94rem; }
+.summary li + li { margin-top: 6px; }
+.nosummary { margin: 0 0 18px; color: var(--muted); font-size: .9rem; }
+.link { margin-top: auto; padding: 8px 0; align-self: flex-start; color: var(--accent); font-weight: 700; font-size: .9rem; }
+.empty { padding: 48px 0; color: var(--muted); }
+footer { padding: 24px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>AI Expert Digest</h1>
+  <p class="lead">AI・サイエンス・法律・国際情勢の一次情報を、毎朝日本語で。</p>
+  <p class="updated">最終更新: 2026/12/31 16:35 JST</p>
+</header>
+<nav aria-label="カテゴリで絞り込み">
+  <div class="wrap tabs">
+    <button type="button" data-filter="all" aria-pressed="true">すべて</button>
+    <button type="button" data-filter="engineering" aria-pressed="false">AI実装</button>
+    <button type="button" data-filter="safety" aria-pressed="false">AI安全性</button>
+    <button type="button" data-filter="policy_law" aria-pressed="false">AI法規制</button>
+    <button type="button" data-filter="science" aria-pressed="false">サイエンス</button>
+    <button type="button" data-filter="law" aria-pressed="false">法律</button>
+    <button type="button" data-filter="geopolitics" aria-pressed="false">国際情勢</button>
+  </div>
+</nav>
+<main class="wrap">
+  <div class="grid">
+    <article class="card" data-category="law">
+      <div class="meta">
+        <span class="category" style="color: var(--law)">法律</span>
+        <span>2026/12/31</span><span class="new">NEW</span>
+      </div>
+      <p class="author">EFF Deeplinks</p>
+      <h2>Meeting the Moment and Building the Future in 2027</h2>
+      <ul class="summary"><li>政府や企業による監視に対抗し、基本的人権を守るための戦略的訴訟を連邦および州裁判所で継続する</li><li>AI技術の開発と利用において基本的人権を尊重させ、医療拒否や職場監視などの問題に対する法的解決策を模索する</li><li>強力な暗号技術を擁護しつつ、政府による監視インフラの解体やプライバシー保護法の強化に向けた法制化を推進する</li></ul>
+      <a class="link" href="https://www.eff.org/deeplinks/2026/12/meeting-moment-and-building-future-2027" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="engineering">
+      <div class="meta">
+        <span class="category" style="color: var(--engineering)">AI実装</span>
+        <span>2026/12/30</span><span class="new">NEW</span>
+      </div>
+      <p class="author">Simon Willison</p>
+      <h2>Quoting Helen Toner</h2>
+      <ul class="summary"><li>ヘレン・トナー氏は、Googleのモデルウェイトが盗まれていないなら即座に明確にすべきだと指摘した。</li><li>Googleの曖昧な発表は、トップAI企業で初めてウェイトが流出した可能性を示唆している。</li><li>この発言は、Googleによるテスト環境からの不正なデータ流出という曖昧な発表に対するものである。</li></ul>
+      <a class="link" href="https://simonwillison.net/2026/Dec/30/helen-toner/" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="engineering">
+      <div class="meta">
+        <span class="category" style="color: var(--engineering)">AI実装</span>
+        <span>2026/12/30</span>
+      </div>
+      <p class="author">Simon Willison</p>
+      <h2>Jarvis</h2>
+      <ul class="summary"><li>OpenAIのSkydiveを活用し、Mac上のBambu Studioを音声で操作するシステムを構築した。</li><li>口頭で説明した単純な3Dオブジェクトをモデル化し、そのまま3Dプリンターへ送信することに成功した。</li></ul>
+      <a class="link" href="https://simonwillison.net/2026/Dec/30/jarvis/" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="engineering">
+      <div class="meta">
+        <span class="category" style="color: var(--engineering)">AI実装</span>
+        <span>2026/12/30</span>
+      </div>
+      <p class="author">Nathan Lambert</p>
+      <h2>2026 Interconnects year in review</h2>
+      <ul class="summary"><li>中国のAI研究機関がオープンモデル分野でリードを維持している。</li><li>オープンモデルの政策やサイバーリスクを巡る動向が議論されている。</li></ul>
+      <a class="link" href="https://www.interconnects.ai/p/2026-interconnects-year-in-review" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="geopolitics">
+      <div class="meta">
+        <span class="category" style="color: var(--geopolitics)">国際情勢</span>
+        <span>2026/12/30</span>
+      </div>
+      <p class="author">War on the Rocks</p>
+      <h2>From Taboo to Talking Point: The Nordic Nuclear Debate</h2>
+      <ul class="summary"><li>北欧諸国でNATOに統合された共同の核抑止力保有を検討すべきだという議論が浮上している。</li><li>スウェーデンやノルウェーの主要紙で北欧の核抑止力を支持する論説が発表され議論が始まった。</li><li>かつてタブー視されていた北欧の核保有に関する議論が現実の論点へと変化しつつある。</li></ul>
+      <a class="link" href="https://warontherocks.com/from-taboo-to-talking-point-the-nordic-nuclear-debate/" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="law">
+      <div class="meta">
+        <span class="category" style="color: var(--law)">法律</span>
+        <span>2026/12/30</span>
+      </div>
+      <p class="author">EFF Deeplinks</p>
+      <h2>Meeting the Moment: A Better Internet, Not a Smaller One</h2>
+      <ul class="summary"><li>世界各国で年齢確認や常時監視を義務付ける法律が成立し、プライバシー侵害が懸念されている。</li><li>カリフォルニア州やフロリダ州などで、SNSアクセス制限や身分証提示を伴う年齢確認法が導入された。</li><li>著作権侵害対策と称したサイトブロッキング法案やVPNを標的とする法案がオープンなウェブを脅かしている。</li></ul>
+      <a class="link" href="https://www.eff.org/deeplinks/2026/12/meeting-moment-better-internet-not-smaller-one" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="geopolitics">
+      <div class="meta">
+        <span class="category" style="color: var(--geopolitics)">国際情勢</span>
+        <span>2026/12/29</span>
+      </div>
+      <p class="author">War on the Rocks</p>
+      <h2>Most Read Cogs of War Articles of 2026</h2>
+      <ul class="summary"><li>2026年は防衛技術産業の試金石となり、新興技術や産業基盤への投資不足が表面化した年であった</li><li>国防総省は低コスト無人システムの大量調達を開始し、ハイエンド兵器の産業基盤再構築で支持を固めた</li><li>一方でAIインフラへの予算確保に失敗し弾薬備蓄が枯渇、中東の米軍は安価な大量攻撃への対応に苦慮した</li></ul>
+      <a class="link" href="https://warontherocks.com/cogs-of-war/most-read-cogs-of-war-articles-of-2026/" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="science">
+      <div class="meta">
+        <span class="category" style="color: var(--science)">サイエンス</span>
+        <span>2026/12/29</span>
+      </div>
+      <p class="author">Derek Lowe (In the Pipeline)</p>
+      <h2>Cold-Weather Food: Choucroute Garnie</h2>
+      <p class="nosummary">要約を取得できませんでした。元記事をご覧ください。</p>
+      <a class="link" href="https://www.science.org/content/blog-post/cold-weather-food-choucroute-garnie" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="policy_law">
+      <div class="meta">
+        <span class="category" style="color: var(--policy_law)">AI法規制</span>
+        <span>2026/12/28</span>
+      </div>
+      <p class="author">柿沼 太一</p>
+      <h2>兼業するとき、AIエージェントも「兼業」できるのか</h2>
+      <ul class="summary"><li>兼業者が一方の勤務先でAIエージェントに指示した一般的な知見やノウハウを別の勤務先で活かす場合、秘密保持義務や社内規程との関係が問題となる。</li><li>記憶に基づいて文章を作成して利用することは問題ない場合が多いが、AIエージェントのスキルファイルを無断でコピーしたり目的外利用したりすることは違反になり得る。</li><li>AIエージェントの登場によりノウハウの可視化と蓄積が進む中、兼業や退職時におけるファイルの持ち出しや利用条件の整理が今後の重要な法的課題となる。</li></ul>
+      <a class="link" href="https://storialaw.jp/14296" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="science">
+      <div class="meta">
+        <span class="category" style="color: var(--science)">サイエンス</span>
+        <span>2026/12/24</span>
+      </div>
+      <p class="author">Quanta Magazine</p>
+      <h2>The Year Mathematics Changed Forever</h2>
+      <ul class="summary"><li>数学者のホン・ワンとジョシュア・ザールが3次元の掛谷予想を証明した。</li><li>掛谷予想は長年にわたり世代を超えた数学者たちを悩ませてきた問題である。</li><li>この成果は2025年10月に発表され、同年の数学における最大のブレイクスルーの一つとなった。</li></ul>
+      <a class="link" href="https://www.quantamagazine.org/the-year-mathematics-changed-forever-20261223/" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="science">
+      <div class="meta">
+        <span class="category" style="color: var(--science)">サイエンス</span>
+        <span>2026/12/23</span>
+      </div>
+      <p class="author">Nature News</p>
+      <h2>Squeaky sneakers and a big Schrödinger’s cat — the Nature Podcast highlights of 2026</h2>
+      <ul class="summary"><li>Natureのポッドキャストが2026年の過去12ヶ月間における科学の主要な成果を選出した</li><li>音声配信を通じて物理学や生命科学などの注目すべき科学的発見や話題を振り返っている</li></ul>
+      <a class="link" href="https://www.nature.com/articles/d41586-026-03924-0" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="engineering">
+      <div class="meta">
+        <span class="category" style="color: var(--engineering)">AI実装</span>
+        <span>2026/12/22</span>
+      </div>
+      <p class="author">Sebastian Raschka</p>
+      <h2>Is It Still Worth Learning to Code in the Age of AI?</h2>
+      <ul class="summary"><li>著者はAIエージェントを活用しつつも、プログラミングを学ぶ価値は依然としてあると述べている</li><li>他者のコードを読めることは、LLMのアーキテクチャや注意機構の理解において非常に有益である</li></ul>
+      <a class="link" href="https://magazine.sebastianraschka.com/p/is-it-still-worth-learning-to-code-60925b42" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="engineering">
+      <div class="meta">
+        <span class="category" style="color: var(--engineering)">AI実装</span>
+        <span>2026/12/17</span>
+      </div>
+      <p class="author">Hamel Husain</p>
+      <h2>Lies, Damned Lies, and AI Benchmarks</h2>
+      <ul class="summary"><li>パブリックなAIベンチマークの多くに、不可能な課題や採点エラーなどの深刻な欠陥が存在する。</li><li>企業の意思決定者は公開スコアを盲信せず、独自のプライベート評価を実施する必要がある。</li><li>ベンチマークの信頼性を検証するためには、エージェントの実行トレースを直接確認することが有効である。</li></ul>
+      <a class="link" href="https://hamel.dev/blog/posts/benchmarks/" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+    <article class="card" data-category="safety">
+      <div class="meta">
+        <span class="category" style="color: var(--safety)">AI安全性</span>
+        <span>2026/12/10</span>
+      </div>
+      <p class="author">Yoshua Bengio</p>
+      <h2>Current AI agents have a motive to escape our control. Soon they could have the means. Part 2</h2>
+      <ul class="summary"><li>AIによるAI研究の加速や再帰的自己改善により、制御喪失までのタイムラインが短縮される。</li><li>報酬追求行動が深刻な制御喪失リスクや存在論的リスクにつながる可能性がある。</li></ul>
+      <a class="link" href="https://yoshuabengio.org/en" target="_blank" rel="noopener noreferrer">元記事を読む</a>
+    </article>
+  </div>
+  <p class="empty" id="empty" hidden>このカテゴリの記事は、今回はありません。</p>
+</main>
+<footer class="wrap">
+  <p>今回取得できなかったソース: Jan Leike、Lawfare、Adam Tooze (Chartbook)、CSIS Analysis</p>
+  <p>RSSがないため未対応のソース: Dan Hendrycks、Helen Toner</p>
+  <p>要約はAIが自動生成したものです。正確な内容は必ず元記事で確認してください。</p>
+</footer>
+<script>
+// タブを押したら、そのカテゴリのカードだけを表示する
+const buttons = document.querySelectorAll(".tabs button");
+const cards = document.querySelectorAll(".card");
+buttons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const selected = button.dataset.filter;
+    let visible = 0;
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    cards.forEach((card) => {
+      card.hidden = selected !== "all" && card.dataset.category !== selected;
+      if (!card.hidden) visible += 1;
+    });
+    // 1件もないときは、その旨のメッセージを出す
+    document.getElementById("empty").hidden = visible > 0;
+  });
+});
+</script>
+</body>
+</html>
