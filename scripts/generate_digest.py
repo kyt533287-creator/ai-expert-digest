@@ -201,7 +201,8 @@ PROMPT = """あなたは専門分野の一次情報を扱う編集者です。�
   - 毎回違う切り口にする。どの記事にも使い回せる一般論、「怖いですね」だけの感想は禁止
   - 良い取り組みは素直に評価する。無理に皮肉を言わない
   - 記事にない事実、数字、固有名詞、原因を足さない。懸念は「〜かもしれません」と意見の形で書く
-  - 特定の人や組織が、わざと悪いことをしたと決めつけない。仕組みの問題として語る
+  - 特定の人や組織が、わざと悪いことをしたと決めつけない。仕組みの問題として語る。
+    次の言葉は使わない: {banned}
   - 被害者や弱い立場の人、個人の属性を笑わない。人の死傷に関わる事実では冗談を言わない
   - 調子の手本（別の話題。文面は流用しない）:
     事実「解約の手続きに電話が必要」→「入会は指一本、退会は平日昼間のお電話で。働いている人ほど辞めにくい、よく練られた迷路です。」
@@ -254,6 +255,13 @@ def normalize(text):
     return re.sub(r"\s+", "", text).lower()
 
 
+def is_hypothetical(fact, body):
+    """架空の例かどうか。AIの判断に加え、仮名の登場人物をプログラムでも見つける。"""
+    says_fictional = re.search(r"架空|仮想の?事例|fictional|hypothetical", body, re.I)
+    has_alias = re.search(r"[A-ZＡ-Ｚ](?:さん|氏|社)", fact.fact)
+    return fact.hypothetical or bool(says_fictional and has_alias)
+
+
 def verify_facts(facts, body):
     """根拠の引用が本文に実在する事実だけを残す。AIの自己申告には頼らない。"""
     source_text = normalize(body)
@@ -274,7 +282,7 @@ def verify_facts(facts, body):
                 "fact": fact.fact,
                 "quote": fact.evidence.strip() if show_quote else "",
                 "comment": "" if bad else fact.comment,
-                "hypothetical": fact.hypothetical,
+                "hypothetical": is_hypothetical(fact, body),
             }
         )
     return verified
@@ -302,6 +310,7 @@ def analyze(client, article):
     response = client.models.generate_content(
         model=MODEL,
         contents=PROMPT.format(
+            banned="、".join(ACCUSING_WORDS),
             name=article["source"]["name"],
             focus=article["source"]["focus"],
             title=article["title"],
