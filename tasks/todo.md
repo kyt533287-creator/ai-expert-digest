@@ -7,7 +7,7 @@
 - [x] 検証：実フィード取得、模擬AIでの要約、失敗時の挙動、タブ、PC・スマホ・ダーク表示
 - [x] GitHub Secrets に GEMINI_API_KEY を登録（ユーザー作業）
 - [x] Actions を手動実行し、本物のGeminiで要約を確認
-- [ ] GitHub Pages を有効化（非公開リポジトリのままなら有料プランが必要）
+- [x] リポジトリを公開し、GitHub Pages を有効化（https://kyt533287-creator.github.io/ai-expert-digest/）
 
 ## レビュー（2026-12-31）
 
