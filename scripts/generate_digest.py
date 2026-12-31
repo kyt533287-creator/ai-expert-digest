@@ -40,6 +40,12 @@ MODEL = "gemini-3.5-flash-lite"
 API_INTERVAL_SEC = 2        # API呼び出しの間隔（無料枠のレート制限対策）
 RECENT_DAYS = 7             # 「直近」とみなす日数
 MAX_ITEMS = 2               # 1ソースあたりの最大記事数
+NEW_ON_SITE_HOURS = 20      # このサイトに初めて載ってからNEWを付ける時間（毎朝の更新で外れるよう24より短く）
+RETRY_ROUNDS = 2            # 混雑などで失敗した記事を、最後にまとめてやり直す回数
+RETRY_WAIT_SEC = 60         # やり直す前に待つ時間
+CACHE_FILE = ROOT / "data" / "digests.json"  # 作った解説の保存場所
+CACHE_DAYS = 60             # 一覧に出なくなった記事の解説を残しておく日数
+CACHE_VERSION = 1           # プロンプトを大きく変えたら増やす（保存済みの解説を作り直す）
 NEW_HOURS = 24              # NEWバッジを付ける時間
 MAX_BODY_CHARS = 60000      # AIに渡す本文の上限文字数
 MIN_LONG_CHARS = 1500       # 本文がこれより短い記事は、解説も短くする（盛り防止）
@@ -163,6 +169,8 @@ def fetch_page(url):
 
 def add_materials(article):
     """配信文が短い記事だけ、記事本体のページとリンク先を読んで材料を増やす。"""
+    if "linked" in article:
+        return  # やり直しのときは、集めた材料をそのまま使う
     article["linked"] = []
     if len(article["body"]) >= MIN_LONG_CHARS:
         return
@@ -213,6 +221,7 @@ def collect(sources, now):
                 published = article["published"]
                 article["source"] = source
                 article["digest"] = None  # AIの解説が入る場所
+                article["done"] = False   # 解説が完成したか
                 article["is_new"] = bool(
                     published and now - published <= timedelta(hours=NEW_HOURS)
                 )
@@ -350,6 +359,7 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 - 中心となる出来事について「それが起きると何が困るのか、または何がすごいのか」を、一般的な仕組みとして
   1〜2文で具体的に説明する。「重要である」「影響がある」だけで済ませない
   良い例: 一般に、AIの頭脳にあたるデータを手に入れれば、開発した会社の管理が及ばない所でそのAIを動かせてしまう
+- 原文が区別しているもの（例:「コード」と「重み」）を、言い換えのときに混ぜない
 - 誰かの発言を紹介するときは、発言だけを訳さない。何に対する発言で、なぜそう言ったのかを必ず先に書く
 - 人名や組織名には、初めて出るときに何者かを添える。ただし肩書や専門分野は、一覧に書かれているものだけを使う。
   一覧にないときは名前だけを書き、「立場は確認できなかった」のような断りも書かない
@@ -483,6 +493,10 @@ def make_client(api_key):
     )
 
 
+class NoMaterial(Exception):
+    """解説の材料になる事実が記事にないとき（料理のレシピなど）。やり直しても変わらない。"""
+
+
 def ask_json(client, prompt, schema):
     """AIに、決まった形のデータ（JSON）で答えさせる。"""
     response = client.models.generate_content(
@@ -606,6 +620,8 @@ def analyze(client, article, experts, today):
     ).facts
     facts = verify_facts(found, article)
     print(f"[照合] {len(found)}個中{len(facts)}個が原文と一致")
+    if not found:
+        raise NoMaterial("解説の材料になる事実がありませんでした")
     if not facts:
         raise ValueError("原文と一致する事実がありませんでした")
 
@@ -662,16 +678,79 @@ def analyze(client, article, experts, today):
         print(f"[書式の確認] {problem}", file=sys.stderr)
 
 
+def load_cache():
+    """前回までに作った解説を読み込む。なければ空で始める。"""
+    if not CACHE_FILE.exists():
+        return {}
+    return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+
+
+def apply_cache(articles, cache, now):
+    """保存済みの解説を記事に戻し、このサイトに初めて載った時刻からNEWを判定する。"""
+    first_run = not cache
+    for article in articles:
+        entry = cache.setdefault(article_id(article), {})
+        if "first_seen" not in entry:
+            # 仕組みを入れた初回だけは、全記事がNEWにならないよう公開日を使う
+            start = article["published"] if first_run and article["published"] else now
+            entry["first_seen"] = start.isoformat()
+        entry["last_seen"] = now.isoformat()
+        first_seen = datetime.fromisoformat(entry["first_seen"])
+        if now - first_seen <= timedelta(hours=NEW_ON_SITE_HOURS):
+            article["is_new"] = True
+        article["done"] = entry.get("version") == CACHE_VERSION
+        if article["done"] and entry["digest"]:
+            article["digest"] = Digest(**entry["digest"])
+            article["linked"] = entry["linked"]
+
+
+def save_cache(articles, cache, now):
+    """完成した解説を保存する。長く一覧に出ていない記事は消す。"""
+    for article in articles:
+        if not article["done"]:
+            continue  # 途中で失敗した記事は保存せず、次回に作り直す
+        digest = article["digest"]
+        cache[article_id(article)].update(
+            version=CACHE_VERSION,
+            title=article["title"],
+            digest=digest.model_dump() if digest else None,
+            linked=[
+                {"host": page["host"], "url": page["url"]}
+                for page in article.get("linked", [])
+            ],
+        )
+    limit = now - timedelta(days=CACHE_DAYS)
+    kept = {
+        key: entry
+        for key, entry in cache.items()
+        if datetime.fromisoformat(entry["last_seen"]) >= limit
+    }
+    CACHE_FILE.parent.mkdir(exist_ok=True)
+    CACHE_FILE.write_text(
+        json.dumps(kept, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+
+
 def analyze_all(client, articles, experts, today):
-    """全記事を順番に処理する。失敗した記事は digest を None のまま残して続ける。"""
-    for index, article in enumerate(articles):
-        if index > 0:
+    """まだ解説のない記事を順番に処理する。失敗した記事は、最後にまとめてやり直す。"""
+    pending = [article for article in articles if not article["done"]]
+    print(f"保存済みの解説を使う記事: {len(articles) - len(pending)}件 / 新しく作る記事: {len(pending)}件")
+    for round_number in range(RETRY_ROUNDS + 1):
+        if round_number > 0 and pending:
+            print(f"[やり直し] {len(pending)}件（{round_number}回目）")
+            time.sleep(RETRY_WAIT_SEC)
+        for article in pending:
             time.sleep(API_INTERVAL_SEC)
-        try:
-            analyze(client, article, experts, today)
-            print(f"[解説OK] {article['title'][:60]}")
-        except Exception as error:
-            print(f"[解説失敗] {article['title'][:60]}: {error}", file=sys.stderr)
+            try:
+                analyze(client, article, experts, today)
+                article["done"] = True
+                print(f"[解説OK] {article['title'][:60]}")
+            except NoMaterial as reason:
+                article["done"] = True
+                print(f"[材料不足] {article['title'][:60]}: {reason}")
+            except Exception as error:
+                print(f"[解説失敗] {article['title'][:60]}: {error}", file=sys.stderr)
+        pending = [article for article in pending if not article["done"]]
 
 
 # ---- 3. HTML ----------------------------------------------------------
@@ -729,20 +808,30 @@ button:hover { border-color: var(--accent); }
 
 /* 今日の目次 */
 .toc { margin: 24px 0 32px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
-.toc-head { display: flex; justify-content: space-between; margin: 0 0 8px; color: var(--muted); font-size: .85rem; font-weight: 700; }
+.toc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; color: var(--muted); font-size: .85rem; font-weight: 700; }
+.toc-head #count { margin-right: auto; padding-left: 12px; color: var(--accent); }
+.unread-only { min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: .82rem; }
+.unread-only[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
 .toc ol { margin: 0; padding-left: 1.7em; }
 .toc li::marker { color: var(--muted); font-size: .85rem; }
 .toc a { display: block; padding: 6px 0; color: var(--text); line-height: 1.55; text-decoration: none; }
 .toc a:hover { color: var(--accent); text-decoration: underline; }
-.toc .is-read a { color: var(--muted); text-decoration: line-through; }
+.toc .tag { margin-right: 8px; vertical-align: 1px; }
+.toc .is-read a { color: var(--muted); }
 
 /* 記事カード：1カラムで縦に積む。scroll-margin-top は上部タブに隠れないための余白 */
 .articles { display: block; }
 .card { display: block; margin-bottom: 32px; padding: 28px 32px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; scroll-margin-top: 84px; }
-.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+/* 読んでいる間も「既読にする」ボタンに手が届くよう、上部タブのすぐ下に付いてくる */
+.card-top { position: sticky; top: 66px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding-block: 6px; background: var(--surface); }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 8px; font-size: .84rem; color: var(--muted); }
 .category { padding: 1px 10px; border-radius: 6px; background: color-mix(in srgb, currentColor 13%, transparent); font-weight: 700; }
-.new { padding: 0 8px; border: 1px solid var(--new); border-radius: 4px; color: var(--new); font-weight: 700; font-size: .72rem; }
+/* 状態の札。既読になると NEW が消えて「✓ 既読」に替わる */
+.tag { display: inline-block; padding: 1px 8px; border-radius: 4px; font-weight: 700; font-size: .72rem; line-height: 1.6; white-space: nowrap; }
+.tag-new { background: var(--new); color: var(--surface); }
+.tag-read { display: none; border: 1px solid var(--muted); color: var(--muted); }
+.is-read .tag-new { display: none; }
+.is-read .tag-read { display: inline-block; }
 .author { color: var(--body); font-weight: 700; }
 .read-toggle { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: .8rem; font-weight: 700; }
 h2 { margin: 0; font-size: clamp(1.45rem, 4vw, 1.6rem); font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
@@ -798,7 +887,10 @@ $tabs
 </nav>
 <main class="wrap">
   <section class="toc" id="toc" aria-label="今日の目次">
-    <p class="toc-head"><span>今日の目次</span><span id="count">$count件</span></p>
+    <div class="toc-head">
+      <span>今日の目次</span><span id="count">$count件</span>
+      <button type="button" class="unread-only" aria-pressed="false">未読だけ表示</button>
+    </div>
     <ol>
 $toc
     </ol>
@@ -806,7 +898,7 @@ $toc
   <div class="articles">
 $cards
   </div>
-  <p class="empty" id="empty" hidden>このカテゴリの記事は、今回はありません。</p>
+  <p class="empty" id="empty" hidden></p>
 </main>
 <footer class="wrap">
 $notes
@@ -814,57 +906,93 @@ $notes
 </footer>
 <script>
 const STORAGE_KEY = "ai_expert_digest_read_ids_v1";
-const buttons = document.querySelectorAll(".tabs button");
+const UNREAD_ONLY_KEY = "ai_expert_digest_unread_only_v1";
+const tabs = document.querySelectorAll(".tabs button");
 const cards = [...document.querySelectorAll(".card")];
 // カードと同じ順番で並んでいる目次の行
 const rows = [...document.querySelectorAll(".toc li")];
+const unreadButton = document.querySelector(".unread-only");
+const empty = document.getElementById("empty");
 
-// 既読の記録を読み込む。保存が禁止されたブラウザでも止まらないようにする
-let readIds = [];
-try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  if (Array.isArray(saved)) readIds = saved;
-} catch (error) {}
-
-// 既読かどうかを、カードと目次の見た目に反映する
-function showReadState(index) {
-  const isRead = readIds.includes(cards[index].id);
-  cards[index].classList.toggle("is-read", isRead);
-  rows[index].classList.toggle("is-read", isRead);
-  cards[index].querySelector(".read-toggle").textContent = isRead ? "既読（開く）" : "既読にする";
+// ブラウザへの保存と読み込み。保存が禁止された環境でも止まらないようにする
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (error) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) {}
 }
 
+let readIds = load(STORAGE_KEY, []);
+if (!Array.isArray(readIds)) readIds = [];
+let unreadOnly = load(UNREAD_ONLY_KEY, false) === true;
+let category = "all";
+
+// 今の状態（カテゴリ、既読、未読だけ表示）を画面全体に反映する
+function render() {
+  let total = 0;
+  let unread = 0;
+  cards.forEach((card, index) => {
+    const isRead = readIds.includes(card.id);
+    const inCategory = category === "all" || card.dataset.category === category;
+    if (inCategory) {
+      total += 1;
+      if (!isRead) unread += 1;
+    }
+    card.hidden = !inCategory || (unreadOnly && isRead);
+    rows[index].hidden = card.hidden;
+    card.classList.toggle("is-read", isRead);
+    rows[index].classList.toggle("is-read", isRead);
+    card.querySelector(".read-toggle").textContent = isRead ? "未読に戻す" : "既読にする";
+  });
+  tabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.filter === category)));
+  unreadButton.setAttribute("aria-pressed", String(unreadOnly));
+  document.getElementById("count").textContent = "未読 " + unread + "件 / 全" + total + "件";
+  empty.textContent = total === 0
+    ? "このカテゴリの記事は、今回はありません。"
+    : "未読の記事はありません。すべて読み終えました。";
+  empty.hidden = cards.some((card) => !card.hidden);
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    category = tab.dataset.filter;
+    render();
+  });
+});
+
+unreadButton.addEventListener("click", () => {
+  unreadOnly = !unreadOnly;
+  save(UNREAD_ONLY_KEY, unreadOnly);
+  render();
+});
+
 cards.forEach((card, index) => {
-  showReadState(index);
   card.querySelector(".read-toggle").addEventListener("click", () => {
     readIds = readIds.includes(card.id)
       ? readIds.filter((id) => id !== card.id)
       : [...readIds, card.id].slice(-500); // 増え続けないよう、新しい500件だけ残す
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readIds)); } catch (error) {}
-    showReadState(index);
+    save(STORAGE_KEY, readIds);
+    render();
+    // 折りたたむと画面が飛ぶので、その記事（消えたときは次の記事）の先頭に合わせる
+    const target = card.hidden ? cards.slice(index + 1).find((next) => !next.hidden) : card;
+    if (target && (card.hidden || card.getBoundingClientRect().top < 0)) target.scrollIntoView();
   });
 });
 
-// タブを押したら、そのカテゴリのカードと目次だけを表示する
-buttons.forEach((button) => {
-  button.addEventListener("click", () => {
-    const selected = button.dataset.filter;
-    let visible = 0;
-    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-    cards.forEach((card, index) => {
-      card.hidden = selected !== "all" && card.dataset.category !== selected;
-      rows[index].hidden = card.hidden;
-      if (!card.hidden) visible += 1;
-    });
-    document.getElementById("count").textContent = visible + "件";
-    document.getElementById("toc").hidden = visible === 0;
-    document.getElementById("empty").hidden = visible > 0;
-  });
-});
+render();
 </script>
 </body>
 </html>
 """)
+
+
+TAGS_READ = '<span class="tag tag-read">✓ 既読</span>'
+
+
+def render_tags(article):
+    """「NEW」と「✓ 既読」の札。どちらを見せるかは、画面側（CSS）が切り替える。"""
+    new = '<span class="tag tag-new">NEW</span>' if article["is_new"] else ""
+    return new + TAGS_READ
 
 
 def article_id(article):
@@ -931,7 +1059,6 @@ def render_card(article):
         date = f'<time datetime="{local:%Y-%m-%d}">{local:%Y/%m/%d}</time>'
     else:
         date = "<span>日付不明</span>"
-    badge = '<span class="new">NEW</span>' if article["is_new"] else ""
     # 邦訳タイトルを出したときだけ、原題を下に添える
     original = (
         f'\n      <p class="original-title">{esc(article["title"])}</p>'
@@ -942,7 +1069,7 @@ def render_card(article):
       <div class="card-top">
         <div class="meta">
           <span class="category" style="color: var(--{esc(category)})">{esc(CATEGORIES.get(category, category))}</span>
-          {date}{badge}
+          {date}{render_tags(article)}
           <span class="author">{esc(article["source"]["name"])}</span>
         </div>
         <button type="button" class="read-toggle">既読にする</button>
@@ -976,7 +1103,7 @@ def render_html(articles, failed, unsupported, now):
         tabs=tabs,
         count=len(articles),
         toc="\n".join(
-            f'      <li><a href="#{article_id(a)}">{html.escape(display_title(a))}</a></li>'
+            f'      <li><a href="#{article_id(a)}">{render_tags(a)}{html.escape(display_title(a))}</a></li>'
             for a in articles
         ),
         cards="\n".join(render_card(a) for a in articles),
@@ -1016,11 +1143,17 @@ def main():
     # 全滅したときは異常終了し、前日の index.html を壊さず残す
     if not articles:
         sys.exit("エラー: 記事を1件も取得できませんでした")
+    cache = load_cache()
+    apply_cache(articles, cache, now)
     if not args.no_ai:
         today = now.astimezone(JST).strftime("%Y年%m月%d日")
         analyze_all(make_client(api_key), articles, experts, today)
         if not any(article["digest"] for article in articles):
             sys.exit("エラー: 解説の作成がすべて失敗しました（APIキーや利用上限を確認）")
+
+    # 試作や見た目の確認のときは、本番の保存データを書き換えない
+    if not args.no_ai and not args.only:
+        save_cache(articles, cache, now)
 
     name = "preview.html" if args.no_ai else "prototype.html" if args.only else "index.html"
     output = ROOT / name
