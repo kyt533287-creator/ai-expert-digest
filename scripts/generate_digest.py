@@ -347,6 +347,9 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 - 専門用語が初めて出るときは、用語集に任せず、その場で意味を先に言う
   悪い例: モデルの重みが流出した可能性がある
   良い例: AIの頭脳にあたるデータ（専門用語で「重み」）が盗まれた可能性がある
+- 中心となる出来事について「それが起きると何が困るのか、または何がすごいのか」を、一般的な仕組みとして
+  1〜2文で具体的に説明する。「重要である」「影響がある」だけで済ませない
+  良い例: 一般に、AIの頭脳にあたるデータを手に入れれば、開発した会社の管理が及ばない所でそのAIを動かせてしまう
 - 誰かの発言を紹介するときは、発言だけを訳さない。何に対する発言で、なぜそう言ったのかを必ず先に書く
 - 人名や組織名には、初めて出るときに何者かを添える。ただし肩書や専門分野は、一覧に書かれているものだけを使う。
   一覧にないときは名前だけを書き、「立場は確認できなかった」のような断りも書かない
@@ -354,7 +357,7 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 - 「著者は〜と述べている」を何度も繰り返さない。ただし、意見と事実の区別は保つ
 
 # glossary（用語集）
-- 上の解説に出てくる専門用語や固有名詞から{terms}。1つ80文字以内で、高校生にも分かるように説明する
+- 解説を理解するのに欠かせない専門用語を優先して{terms}。その場で言い換えた用語も、ここで改めて説明する。1つ80文字以内で、高校生にも分かるように説明する
 - WHOのような略語は、正式な英語名（略さないつづり）と日本語訳を必ず書く
 - 用語の意味は一般的な知識で説明してよい。確信がない用語は選ばない
 
@@ -551,6 +554,24 @@ def find_problems(digest, size, article, facts):
     return problems
 
 
+def remove_excuses(digest, facts):
+    """材料に根拠がないのに「明らかにされていない」などと書いた文を、本文から取り除く。"""
+    given = "\n".join(facts)
+    paragraphs = []
+    for paragraph in digest.deep_dive:
+        kept = ""
+        for sentence in re.findall(r"[^。]*。|[^。]+$", paragraph):
+            excuse = re.search(r"明らかにされていない|明らかになっていない|確認できな|説明されていない", sentence)
+            if excuse and excuse.group(0) not in given:
+                print(f"[断り書きを削除] {sentence}", file=sys.stderr)
+            else:
+                kept += sentence
+        if kept.strip():
+            paragraphs.append(kept.strip())
+    # 全部消えてしまう場合だけは、元のまま残す
+    digest.deep_dive = paragraphs or digest.deep_dive
+
+
 def draft_text(digest):
     """読者役に見せるため、解説を画面と同じ順番の文章に並べる。"""
     return "\n".join(
@@ -632,9 +653,11 @@ def analyze(client, article, experts, today):
         "\n# 前回の下書き\n" + draft_text(draft)
         + "\n\n# 前回の下書きの問題点（今回は必ず直す）\n- " + "\n- ".join(notes)
         + "\n- 読者の疑問には、background や本文の中で、最初にその話が出る場所で答える"
-        + "\n- 答えが一覧の事実にも一般的な用語の知識にもないときは、作り話で埋めず、"
-        "「〜は明らかにされていない」と書くか、その話題を省く\n"
+        + "\n- 用語、理論、有名な問題の意味を聞かれたら、一般的な知識で1文だけ説明する"
+        + "\n- 出来事の経緯や理由を聞かれて、一覧に答えがないときは、何も書かないか、その話題ごと省く。"
+        "「明らかにされていない」「確認できない」のような断り書きはしない\n"
     )
+    remove_excuses(article["digest"], facts)
     for problem in find_problems(article["digest"], size, article, facts):
         print(f"[書式の確認] {problem}", file=sys.stderr)
 
