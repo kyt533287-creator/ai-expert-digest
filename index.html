@@ -13,6 +13,7 @@
   --box: #eefaf5; --new: #be123c;
   --engineering: #1e40af; --safety: #9a3412; --policy_law: #6b21a8;
   --science: #0f766e; --law: #92400e; --geopolitics: #9d174d;
+  --society: #3f6212;
 }
 /* 端末がダークモードのときの色 */
 @media (prefers-color-scheme: dark) {
@@ -22,6 +23,7 @@
     --box: #0b2a2a; --new: #fda4af;
     --engineering: #93c5fd; --safety: #fdba74; --policy_law: #d8b4fe;
     --science: #5eead4; --law: #fcd34d; --geopolitics: #f9a8d4;
+    --society: #bef264;
   }
 }
 * { box-sizing: border-box; }
@@ -121,7 +123,7 @@ footer p { margin: 0 0 6px; }
 <header class="wrap">
   <h1>AI Expert Digest</h1>
   <p class="lead">AI・サイエンス・法律・国際情勢の一次情報を、毎朝日本語で。</p>
-  <p class="updated">最終更新: 2026/12/31 19:49 JST</p>
+  <p class="updated">最終更新: 2026/12/31 21:20 JST</p>
 </header>
 <nav aria-label="カテゴリで絞り込み">
   <div class="wrap tabs">
@@ -132,16 +134,20 @@ footer p { margin: 0 0 6px; }
     <button type="button" data-filter="science" aria-pressed="false">サイエンス</button>
     <button type="button" data-filter="law" aria-pressed="false">法律</button>
     <button type="button" data-filter="geopolitics" aria-pressed="false">国際情勢</button>
+    <button type="button" data-filter="society" aria-pressed="false">社会・労働</button>
   </div>
 </nav>
 <main class="wrap">
   <section class="toc" id="toc" aria-label="今日の目次">
     <div class="toc-head">
-      <span>今日の目次</span><span id="count">14件</span>
+      <span>今日の目次</span><span id="count">21件</span>
       <button type="button" class="unread-only" aria-pressed="false">未読だけ表示</button>
     </div>
     <ol>
+      <li><a href="#a17f513544144"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>2026年の大規模言語モデルの現状：何が変わり、何がうまくいき、次は何が起きるのか</a></li>
       <li><a href="#afffb6b52eded"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>2027年に向けた現在の挑戦と未来の構築</a></li>
+      <li><a href="#af45258d299c0"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>筋力トレーニングはうつ病の緩和において有酸素運動よりも大きな効果をもたらす可能性がある</a></li>
+      <li><a href="#a72486fb933b6"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>ロシアとウクライナにおける女性たち：捕らわれた家族の帰還に向けた主導的な取り組み</a></li>
       <li><a href="#a988a78ad2d7f"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>ヘレン・トナーの言葉の引用</a></li>
       <li><a href="#af3c9dd30fd99"><span class="tag tag-read">✓ 既読</span>J.A.R.V.I.S.</a></li>
       <li><a href="#a292727b4a5f3"><span class="tag tag-read">✓ 既読</span>Interconnectsの20th振り返り：2026年の動向</a></li>
@@ -150,14 +156,37 @@ footer p { margin: 0 0 6px; }
       <li><a href="#aeef8a93b7631"><span class="tag tag-read">✓ 既読</span>2026年に最も読まれたCogs of Warの記事</a></li>
       <li><a href="#a0978d5b2f21b"><span class="tag tag-read">✓ 既読</span>Cold-Weather Food: Choucroute Garnie（寒い日の料理：シュークルート・ガルニ）</a></li>
       <li><a href="#ae3a05c0ce260"><span class="tag tag-read">✓ 既読</span>兼業するとき、AIエージェントも「兼業」できるのか</a></li>
+      <li><a href="#a9aaf05e17cfe"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>教員の平日１週間の労働時間は58時間59分に／日教組調査</a></li>
+      <li><a href="#a6faf6654b6d1"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>人手不足を背景に「2交替」病棟の割合は過去最高の56.7％／日本医労連調査</a></li>
+      <li><a href="#a97ef0db41fb1"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>AIが労働に与える影響を官民連携で調査分析 ―「ワークフォース・ハブ」創設</a></li>
+      <li><a href="#a3e812a3e27fe"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>サービス業での雇用創出対策を通知 ―人社部など16部門</a></li>
       <li><a href="#a0f9f86bac2b1"><span class="tag tag-read">✓ 既読</span>数学が永遠に変わった年</a></li>
       <li><a href="#a10acd7f0f574"><span class="tag tag-read">✓ 既読</span>Squeaky sneakers and a big Schrödinger’s cat — the Nature Podcast highlights of 2026：ネイチャー・ポッドキャストが振り返るハイライト</a></li>
-      <li><a href="#a0b62d7258a10"><span class="tag tag-read">✓ 既読</span>AI時代のプログラミング学習の価値について</a></li>
+      <li><a href="#adc6be08d7565"><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>アメリカ人の大半がコンサートに参加経験、楽器演奏は少数派：世論調査の結果</a></li>
       <li><a href="#a37082fb8ab3b"><span class="tag tag-read">✓ 既読</span>嘘、大嘘、そしてAIベンチマーク：AIの性能評価テストに潜む深刻な問題</a></li>
       <li><a href="#aaa8ebcd72ccc"><span class="tag tag-read">✓ 既読</span>現在のAIエージェントには我々の制御を逃れる動機がある。まもなくその手段を手にするかもしれない パート2</a></li>
     </ol>
   </section>
   <div class="articles">
+    <article class="card" id="a17f513544144" data-category="engineering">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--engineering)">AI実装</span>
+          <time datetime="2026-12-31">2026/12/31</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">Sebastian Raschka</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>2026年の大規模言語モデルの現状：何が変わり、何がうまくいき、次は何が起きるのか</h2>
+      <p class="original-title">The State of LLMs 2026: What Changed, What Worked, and What’s Next</p>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>この記事では、2026年における大規模言語モデルの公開動向や技術的な変化について解説している。著者のSebastian RaschkaはAI分野に詳しい人物である。一般に、AIの性能が向上し普及が進むと、日常の仕事や開発のやり方が大きく変わるため、その現状を把握することはビジネスや技術に関わるすべての人にとって重要である。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>AI研究者のSebastian Raschkaが、2026年のオープンウェイトLLMのリリース動向や技術的な進歩について解説している</li><li>オープンウェイトLLMの用途としてローカル実行や安価な利用、最高峰モデルへの対抗という3つの方向性があることを指摘している</li><li>コンテキストの長大化や新しい注意機構、学習量の増加など、2026年に見られた技術的な進化とその傾向を整理して述べている</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>AI研究者のSebastian Raschkaは、2026年に98の主要なオープンウェイトLLMのリリースを数え上げた。オープンウェイトLLMの用途には、ローカルハードウェアでの実行、APIを通じた安価な利用、非常に難しい問題で最高のプロプライエタリLLMに対抗するという3つのキャンプが存在している。一般に、こうした多様な選択肢が広がることで、ユーザーは自分の目的に合わせたモデルを選びやすくなる。</p><p>技術的な動向として、モデルの処理効率を高める仕組みの導入が進んでいる。専門用語で「注意機構」と呼ばれる、文章の中でどの単語に注目すべきかを決める仕組みにおいて、標準のMHAとは異なりクエリヘッドごとにキーとバリューを共有することで数を減らすGQAは、推論時の最大のボトルネックの一つであるKVキャッシュの効率向上に寄与する。また、ディープシークは、モデリング性能を犠牲にすることなくKVキャッシュのサイズを大幅に削減できるマルチヘッド潜在注意（MLA）を開発した。さらに、リカレントハイブリッドは下半期に40.0%へと倍増以上になり、注意機構の3つの分岐の中で2027年に最も成長すると予想されている。専門用語で「トランスフォーマーブロック」と呼ばれる処理の基本単位を繰り返すループ型トランスフォーマーは、パラメータ数を増やすことなく、一連のブロックの出力を同じブロックに送り返すことでLLMをより深くすることができる。</p><p>その他の重要な技術として、ディープシークの論文がLLMのためのNグラム埋め込みのアイデアを一般化あるいは再導入したことが挙げられる。2026年の下半期に公開されたモデルの半分以上が、100万トークンを超えるコンテキストをサポートするようになり、事前学習トークン数のピアント中央値は2025年の14.8兆トークンから2026年には18.8兆トークンへ増加した。自由形式のテキスト出力ではなく、自由形式の入力テキストと候補オプションのリストを受け取り確率を伴う選択を返す汎用テキスト分類器である意思決定モデルなども注目されている。</p><p>性能や開発の進度を巡っては、具体的なデータが示されている。著者は、Kimi K3.1 ProがArtificial Analysis Progress Index v1で最高スコアである336.8を獲得したと述べている。また、Epoch AIの研究者たちは、ローカルモデルとフロンティアモデルの間で平均して約11か月のギャップがあることを見出した。これに関して著者は、2027年もArtificial Analysis Progress Indexを通じて追跡可能なギャップはおよそ3から6か月でほぼ同じまであると推測している。</p><p>2026年のLLMは、公開数の増加だけでなく、KVキャッシュの効率化やコンテキストの長大化、学習量の増加など、技術の成熟が着実に進んだ年であった。多様な用途に向けた選択肢が広がり、モデルの構造や効率性を高める新しい手法が次々と取り入れられたことで、オープンウェイトLLMの可能性はさらに拡大している。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>オープンウェイトLLM</dt><dd>AIの頭脳にあたる数値データが一般に公開されており、誰でもダウンロードして利用や改変ができる大規模言語モデルのこと。</dd><dt>KVキャッシュ</dt><dd>AIが文章を生成する際、過去の計算結果を一時的に保存しておくことで処理を速くする仕組みのこと。</dd><dt>コンテキスト</dt><dd>AIが一度に読み込んで理解できる文章やデータの量のことで、トークンという単位で測定される。</dd></dl></section>
+        <a class="link" href="https://magazine.sebastianraschka.com/p/the-state-of-llms-2026" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
     <article class="card" id="afffb6b52eded" data-category="law">
       <div class="card-top">
         <div class="meta">
@@ -175,6 +204,44 @@ footer p { margin: 0 0 6px; }
         <section class="deep"><h3>深掘り解説</h3><p>著者は電子フロンティア財団の新しい事務局長に就任して以来、人工知能などのテクノロジーが権利や正義を支えるよう活動していると述べている。現代は技術の可能性と危険性が併存する転換点であり、裁判所や企業などの決定が将来を左右する。</p><p>権威主義的な勢力が、人々の情報アクセスや自由なコミュニケーションの能力を制限しようとする動きを強めている。さらに、通信の内容を隠して安全を守る強い暗号化が攻撃を受けており、異議を押し殺して民主的な議論を損なう露骨な努力が存在している。</p><p>電子フロンティア財団は、政府による監視や威嚇を防ぎ、人々の公的な説明責任を守るための戦略的訴訟を行っている。具体的には、医療ケアの遅延や否認、仕事の監視、食料品の不当な値上げなど、人工知能がもたらす問題に対する解決策を見出しており、ナンバープレート監視やソーシャルメディア監視など、人工知能を活用した監視を阻止する訴訟を起こしている。</p><p>電子フロンティア財団は訴訟だけでなく、人工知能時代の保護を進めつつ不十分な政策案を阻止するため、法的・政策的・技術的専門知識を提供している。また、検索体験の残りの部分を変更せずに人工知能による概要の表示を防ぐ新しいブラウザ拡張機能や、暗号化を強化するソフトウェアの新しいバージョンなどのパブリックインレスト技術ツールを構築している。</p><p>2027年には、人工知能が人々に奉仕し、プライバシーを推進し、監視を打ち負かすことにこれまで以上に集中する方針が掲げられている。著者は、大規模な監視を打ち負かし、有意義なプライバシー保護を構築し執行する重要性を強調している。</p></section>
         <section class="glossary"><h3>用語集</h3><dl><dt>電子フロンティア財団</dt><dd>デジタル空間における個人の権利、表現の自由、プライバシーを守るために活動する非営利の組織である。</dd><dt>暗号化</dt><dd>データを特殊な符号に変換し、関係者以外が内容を読み取れないようにすることで通信の安全を守る技術である。</dd><dt>戦略的訴訟</dt><dd>社会的なルールや法律の解釈を変えることを目的に、影響力の大きい事例を選んで起こす裁判のことである。</dd></dl></section>
         <a class="link" href="https://www.eff.org/deeplinks/2026/12/meeting-moment-and-building-future-2027" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
+    <article class="card" id="af45258d299c0" data-category="society">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--society)">社会・労働</span>
+          <time datetime="2026-12-30">2026/12/30</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">The Conversation</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>筋力トレーニングはうつ病の緩和において有酸素運動よりも大きな効果をもたらす可能性がある</h2>
+      <p class="original-title">Lifting weights may offer greater benefits than aerobic exercise for easing depression</p>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>近年、運動とうつ病の症状改善に関する研究が注目を集めている。この記事では、大学の研究チームの一員であるDarragh O&#x27;Sullivan氏らが関与した臨床試験の分析結果を扱っている。一般に、うつ病は気分の落ち込みや意欲の低下などを引き起こして日常生活に支障をきたす精神疾患であり、その対策は多くの人にとって関心の高い問題である。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>大学の研究チームの一員であるDarragh O&#x27;Sullivan氏らが、レジスタンス運動とうつ病の症状に関する臨床試験の包括的な分析を行ったことについての記事である</li><li>レジスタンス運動がうつ病の症状や治療目標である寛解にどのように影響するのかを問題視している</li><li>結論として、筋力トレーニングは有酸素運動に比べて症状をわずかに大きく軽減させる関連があり、他の治療を補完する手段として有効であることを述べている</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>大学の研究チームの一員であるDarragh O&#x27;Sullivan氏は、レジスタンス運動とうつ病の症状に関する臨床試験の包括的な分析を行った。この記事の背景として、精神疾患に対処するための多様なアプローチが模索されている現状がある。</p><p>法的・技術的な根拠として、分析対象となった臨床試験では80件の試験と6,100人以上のデータが使われている。レジスタンス運動を行った人のうち、うつ病の治療目標である寛解に達した人は51.6%であった。一般に、医療における「寛解」は病気の症状が一時的あるいは継続的に軽くなり、見かけ上おさまっている状態を指すが、この数値は有酸素運動と比較した際の変化や対照群との対比においてどの程度の位置づけになるのかという点について、一覧の中には詳細な基準が示されていない。また、短時間でより頻繁に行われるトレーニングセッションは、うつ病の症状のより大きな改善に関連していた。一般に、運動は心身の健康維持に寄与することが知られているが、この分析では特に筋力トレーニングの効果に焦点を当てている。</p><p>具体例として、初心者は自重を使ったスクワットや腕立て伏せから始めることができ、低強度と高強度のどちらのトレーニングでもうつ病や不安の症状が改善した。一方で、女性はジムでの外見やパフォーマンスに対する評価への恐れなど、筋力トレーニングにおいて特定の障壁に直面することがある。また、動物実験では神経の成長や維持に関わる神経栄養因子のひとつであるIGF-1がうつ病に対する運動の効果に寄与している可能性が示唆されているが、人間におけるメカニズムを明らかにするにはさらなる研究が必要である。</p><p>実務や暮らしへの影響として、筋力トレーニングは自己肯定感やボディイメージの改善を助け、達成感を得る機会を提供することで、精神疾患に関連する困難に対処する一助となる。一般に、こうした身体活動を通じて得られる達成感や身体的な変化は、日常のストレスや気分の落ち込みに対処するための精神的な支えとなる。</p><p>結論として、レジスタンス運動は有酸素運動などの他の活動に比べて、うつ病の症状をわずかに大きく軽減させることに関連していた。持続的な症状を経験している人は専門的なサポートを求めるべきであり、運動は他のうつ病治療を補完することができる。なお、Darragh O&#x27;Sullivan氏はResearch Irelandから資金提供を受けている。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>レジスタンス運動</dt><dd>筋肉に負荷をかける動きを繰り返すトレーニングであり、筋力トレーニングとも呼ばれる運動のこと。</dd><dt>寛解</dt><dd>病気の症状が一時的あるいは継続的に軽くなり、見かけ上おさまっている状態のこと。</dd><dt>IGF-1</dt><dd>神経の成長や維持に関わる神経栄養因子のひとつであり、脳の化学伝達物質やストレスへの反応に影響を与える可能性が指摘されている物質のこと。</dd></dl></section>
+        <a class="link" href="https://theconversation.com/lifting-weights-may-offer-greater-benefits-than-aerobic-exercise-for-easing-depression-297553" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
+    <article class="card" id="a72486fb933b6" data-category="society">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--society)">社会・労働</span>
+          <time datetime="2026-12-30">2026/12/30</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">The Conversation</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>ロシアとウクライナにおける女性たち：捕らわれた家族の帰還に向けた主導的な取り組み</h2>
+      <p class="original-title">Across Russia and Ukraine, women are leading efforts to bring captured family members home</p>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>ウクライナとロシアの間では停戦や領土問題での進展がない一方、大規模な捕囚交換での合意が実現している。ウクライナとロシアの軍事家族の女性たちは、戦争開始以来、捕虜となった兵士の権利や福祉を訴えてきた。一般に、国同士の交渉が行き詰まる中でも、家族による必死の活動が国家間の合意や兵士の帰還を動かす重要な原動力になることがある。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>ウクライナとロシアの軍事家族の女性たちについての記事である</li><li>女性たちは、兵士の権利や福祉を訴え、捕虜の帰還に向けた取り組みを主導している</li><li>正式な交渉で決定権を持つのはほとんど常に男性である一方、女性たちはそれぞれの国で独自の工夫をして要求を行っている</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>学術的な記事や専門的な解説を配信するメディアであるThe Conversationの記事の著者は、ウクライナとロシアの平和交渉自体は停戦や領土問題で進展がなかったが、その一方で大規模な捕囚交換では合意していると述べている。2025年のイスタンブールでの会談は数時間で決裂したものの、その後1,000人ずつの捕虜交換などの合意に至った。著者はウクライナとロシアの捕囚交換のプロセスにおける軍事家族や国家、国際機関の関係を調査する3年間のプロジェクトを開始したところである。</p><p>ウクライナとロシアの軍事家族の女性たちは、戦争開始以来、自国の政府に対して捕虜となった兵士の権利や福祉を訴えてきた。ウクライナの軍事家族の女性たちは、ロシアのソーシャルメディアで親族が生存し拘束されている証拠を探している。例えば、アゾフスタル家族協会は、マウリポリ包囲戦で防衛にあたった軍人の親族によって設立されたウクライナの擁護団体である。ウクライナの一部の軍事家族は、捕虜の帰還に向けて十分な対応をしていないとしてウクライナ政府を直接批判した。</p><p>一方、ロシアの軍事家族の女性たちは、国への義務を果たす忠実な妻や母として自分たちを提示することに注意を払っている。ロシアには軍隊を信用失墜させる行為を取り締まる法律があり、女性たちは愛国的な不満というスタイルで要求を行うことで、処罰のリスクを減らしている。ウクライナとロシアの正式な交渉において、決定権を持つのはほとんど常に男性であるという現実がある。</p><p>歴史的な前例として、ベトナム戦争時の米国で兵士の妻や母親らが設立した団体の尽力が挙げられる。そのたゆまぬ努力は、行方不明兵士の情報を探し遺骨を返還する米政府機関の創設につながった。一般に、こうした家族や市民による粘り強い働きかけは、行政を動かして人道的な問題の解決を引き出す力を持つことがある。</p><p>ただし、女性の仲介における役割に関する研究では、公開キャンペーンや裏ルート活動への参加の記述はあるが、効果の明確な証拠が不足していると指摘されている。戦争という極限状態の中で女性たちが果たす役割には多様な側面があり、その実態や影響力については今後の調査が待たれている。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>捕囚交換</dt><dd>戦争中に捕らえた敵の兵士を、お互いに相手へ引き渡して解放すること。</dd><dt>アゾフスタル家族協会</dt><dd>マウリポリ包囲戦で防衛にあたったウクライナの軍人の親族によって設立された擁護団体。</dd><dt>The Conversation</dt><dd>学術的な記事や専門的な解説を配信するメディア。</dd></dl></section>
+        <a class="link" href="https://theconversation.com/across-russia-and-ukraine-women-are-leading-efforts-to-bring-captured-family-members-home-297111" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
       </div>
     </article>
     <article class="card" id="a988a78ad2d7f" data-category="engineering">
@@ -329,6 +396,78 @@ footer p { margin: 0 0 6px; }
         <a class="link" href="https://storialaw.jp/14296" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
       </div>
     </article>
+    <article class="card" id="a9aaf05e17cfe" data-category="society">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--society)">社会・労働</span>
+          <time datetime="2026-12-25">2026/12/25</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">労働政策研究・研修機構（国内）</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>教員の平日１週間の労働時間は58時間59分に／日教組調査</h2>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>労働政策研究・研修機構の発信する情報をもとに、教員の労働環境に関する調査結果を取り上げる。日本教職員組合は学校の労働環境の改善を求めて活動する組織である。教員の労働状況は子どもたちの教育の質や学校の安全に直結するため、広く社会に関係する問題である。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>日本教職員組合が実施した働き方改革に関する意識調査で、教員の平日1週間の労働時間や勤務状況が明らかになった。</li><li>教職員組合は、時間外に学校にいる時間の削減や、教職員不足の解消が必要であると問題視している。</li><li>調査結果を踏まえ、教職員組合は実感が持てる働き方改革を推し進めていく必要性を訴えている。</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>日本教職員組合が実施した働き方改革に関する意識調査において、教員の平日1週間の労働時間は58時間59分であることが分かった。これは2018年の調査開始以来で最も短い時間となったものの、依然として長い労働時間が続いている状況にある。</p><p>勤務日における学校にいる時間は平均10時間15分であり、1日の所定勤務時間を2時間30分上回っている。また、時間外労働分を月4週換算すると1カ月当たり80時間56分に上ることが明らかになっており、一般に過労死ラインとされる水準を超えるほどの時間外労働が常態化しているおそれがある。</p><p>具体的な勤務の実態として、週休日に仕事をしていた教員の割合は56.1％に達している。さらに、実際に取得できた休憩時間を聞いたところ、0分の割合が最も高く42.5％を占めており、日中に十分な休息を取ることが難しい状況にあることが示されている。</p><p>校外での作業や持ち帰り業務も深刻であり、自宅まで持ち帰ってする業務としては授業準備が91.4％で突出していた。持ち帰る理由としては、仕事が終わらないと答えた割合が8割強にのぼっており、業務量が自身の勤務時間内に収まっていない実態がある。加えて、4割弱の教員が勤務時間を短く申告する過少申告を経験していたことも分かっている。</p><p>都内で記者会見した日本教職員組合は、時間外に学校にいる時間の削減と教職員不足の解消の必要性を訴えた。また、休憩時間を確保するために必要なこととしても教職員数の増加が80.8％で飛び抜けて高く、教育委員会による業務管理や健康確保措置の計画について58.0％の教員が周知されなかったと回答していることから、組織的な対策や人員の拡充が強く求められている。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>在校等時間</dt><dd>学校に滞在している時間のこと。授業や校務だけでなく、自主的な残業などの時間も含まれる。</dd><dt>過少申告</dt><dd>実際の労働時間よりも短い時間を、勤務時間として申告してしまうこと。</dd></dl></section>
+        <a class="link" href="https://www.jil.go.jp/kokunai/topics/mm/20261225a.html" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
+    <article class="card" id="a6faf6654b6d1" data-category="society">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--society)">社会・労働</span>
+          <time datetime="2026-12-25">2026/12/25</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">労働政策研究・研修機構（国内）</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>人手不足を背景に「2交替」病棟の割合は過去最高の56.7％／日本医労連調査</h2>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>病院などで働く看護職員の夜勤の実態や労働環境についての調査結果が発表された。日本医労連は、全国の医療・介護労働者でつくる労働組合である。一般に、医療現場の労働環境悪化は、医療従事者の健康問題だけでなく、患者の安全や医療・介護サービスの維持にも直接関わるため、すべての利用者に影響を与える重要な問題である。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>日本医労連が発表した2026年度の夜勤実態調査に関する記事である</li><li>看護職員の不足を背景に、長時間勤務を伴う2交替病棟の増加や、過酷な夜勤が常態化していることを問題視している</li><li>看護職員の健康と安全が守れない現状に対し、夜勤規制の導入と大幅な人員増員を求めている</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>日本医労連は2026年度の夜勤実態調査の結果を発表し、医療現場における過酷な勤務実態を明らかにした。一般に、夜勤は人間の体内時計や睡眠リズムに反するため、適切な休息が取れないまま続けられると、判断力の低下や健康障害を引き起こしやすくなる。</p><p>調査によると、8時間以上の長時間勤務が前提となる2交替病棟の割合は過去最高の56.7％に達した。さらに、その2交替職場の約半数では16時間以上の長時間夜勤が行われていることが分かった。また、3交替制の場合の基本指針で示された月8回以内の水準を超える月9日以上の夜勤をしている割合は、全体で25.1％に上り、特に重篤・重症の急性期患者を看るICUやCCU等では41.6％と4割を超えた。地域包括医療でも31.4％と高い割合を示している。</p><p>勤務間の休息時間についても、前の勤務が終わってから次の勤務が始まるまでの間隔が12時間未満である割合が51.4％を占めた。さらに、回答のあった3割近くの施設では、夜勤に関するルールである夜勤協定が定められていなかった。</p><p>こうした状況について、日本医労連の佐々木悦子委員長は、職場実態に見合わない少ない人員配置が2交替夜勤の増加や過酷な働き方を招き、看護師の退職が相次いでいると指摘した。その上で、看護職員の健康も安全性も守れない状況になっているとして、夜勤規制と大幅な人員増員を強く求めている。また、全日本赤十字労働組合連合会（全日赤）の五十嵐真理子委員長は、地域住民の命の最後の砦である最前線で働く看護職員が適切な休息を取れないまま過酷な夜勤を強いられ限界を迎えていると訴えた。さらに、五十嵐委員長は、看護師の給与構造について、基本給の低さを夜勤手当で補完しているに過ぎないと指摘している。</p><p>今回の調査結果は、深刻な人手不足が続く医療現場において、看護職員が心身ともに限界に近い環境で働かざるを得ない実態を浮き彫りにしている。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>2交替</dt><dd>1日の勤務を2回に分けて行う働き方のこと。病棟勤務などでは1回の勤務時間が長くなる傾向があり、今回の調査では8時間以上の長時間勤務が前提とされるものを指している。</dd><dt>ICU</dt><dd>英語の「Intensive Care Unit」の略で、日本語では集中治療室と呼ばれる。生命の危機にある重篤な患者を24時間体制で集中的に治療・看護する部門のこと。</dd><dt>CCU</dt><dd>英語の「Coronary Care Unit」の略で、日本語では冠疾患集中治療室と呼ばれる。心筋梗塞などの心臓病の重症患者を専門的に治療するための部門のこと。</dd><dt>全日赤</dt><dd>全日本赤十字労働組合連合会の略称で、赤十字病院などで働く職員が加入する労働組合のこと。</dd></dl></section>
+        <a class="link" href="https://www.jil.go.jp/kokunai/topics/mm/20261225b.html" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
+    <article class="card" id="a97ef0db41fb1" data-category="society">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--society)">社会・労働</span>
+          <time datetime="2026-12-25">2026/12/25</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">労働政策研究・研修機構（海外）</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>AIが労働に与える影響を官民連携で調査分析 ―「ワークフォース・ハブ」創設</h2>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>連邦労働省とホワイトハウスのスーパーインテリジェンス・フォースが、AIが米国の労働力に与える影響を調査するため「SIワークフォース・ハブ」という組織を創設したという話題である。スーパーインテリジェンス・フォースや主要AI企業など40社以上が参加し、官民の統計データを用いて分析を行う。一般に、労働市場における技術の影響を正確に把握することは、労働者の再訓練や政策立案の土台となるため、雇用や賃金に関心を持つ普通の人にも深く関係している。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>連邦労働省とホワイトハウスのスーパーインテリジェンス・フォースが、AIが米国の労働力に与える影響を調査分析する「SIワークフォース・ハブ」を創設したことについての記事である</li><li>SIワークフォース・ハブは、AIが経済全体に大きな機会を生み出しているとする一方、急速に広がる中で経済全体での利用にバラツキがあることなどを問題視している</li><li>AIが広範な失業を引き起こしている証拠はなく、むしろスキルを変革して賃金上昇につながっていると分析し、1月末に報告書をまとめる予定にしている</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>連邦労働省とホワイトハウスのスーパーインテリジェンス・フォースは12月16日、AIが米国の労働力に与える影響を官民連携で調査するため、SIワークフォース・ハブという組織を創設したと発表した。スーパーインテリジェンス・フォースは大統領令に基づき、従来の人工知能という呼称からスーパーインテリジェンスへの変更を受けて10月3日に発足したものであり、1月末に報告書をまとめる予定にしている。</p><p>SIワークフォース・ハブには連邦政府機関や主要AI企業など40社以上が参加し、政府統計や民間企業の求人情報を含む官民の統計データを用いて調査と分析を行う。同組織は発足にあたって既存調査をもとにした現状分析の結果を公表し、AIは経済全体で大きな機会を創出していることや、多くの場合で既存の仕事を置き換えるのではなく変革していること、急速に広がっているが経済全体での利用にはバラツキがあるとの見方を示している。</p><p>初期分析では、データセンター建設に関連した高収入のブルーカラー職などの雇用や就労の場を創出しているとの見方を示している。AIが広範な失業を引き起こしている証拠はなく、むしろ仕事に必要なスキルを変革し、賃金の上昇につながっていると分析されているが、若年労働者や事務職などは課題を抱えている。業種別では情報や金融・保険での利用が多い一方、小売業では少なく、企業規模別では大企業での利用が多い一方、小規模企業では少ないという利用のバラツキがある。</p><p>ライトキャスト社の2025年の調査結果によると、AIスキルの賃金プレミアムが高い上位10職種の専門職で年収3万ドル前後の開きがある。一般に、専門職の間でこれほどの年収の開きがある状態とは、求められる専門知識の高さや業界の違いによって、同じAI関連のスキルを持っていても得られる報酬に大きな差が生まれていることを指している。AIスキルを必要とする求人の56パーセントはIT関連職種以外であり、技術開発ではなくAIを使用する職種に向けられている。また、ニューヨーク連邦準備銀行の2026年8月の調査によると、AIを使用している企業のうちサービス業の3分の1以上、製造業の5分の1以上が労働者に再訓練を行っている。</p><p>中小企業に対する調査では、AI導入の利点として生産性の向上をあげたのが約7割を占めた。労働者全体に対する世論調査の結果では、仕事をより速く処理できるを利点とした人が63パーセントと最も多かった。SIワークフォース・ハブはこれらの調査結果を踏まえ、1月末に向けて報告書のとりまとめを進める。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>スーパーインテリジェンス・フォース</dt><dd>大統領令に基づき、人工知能という呼称からスーパーインテリジェンスへの変更を受けて2026年10月3日に発足した組織。</dd><dt>SIワークフォース・ハブ</dt><dd>連邦労働省とホワイトハウスのスーパーインテリジェンス・フォースが12月16日に創設した、AIが米国の労働力に与える影響を官民連携で調査するための組織。</dd><dt>賃金プレミアム</dt><dd>特定のスキルや資格を持っていることに対して、通常の給与に上乗せして支払われる価値や差額のこと。</dd></dl></section>
+        <a class="link" href="https://www.jil.go.jp/foreign/jihou/2026/12/usa_02.html" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
+    <article class="card" id="a3e812a3e27fe" data-category="society">
+      <div class="card-top">
+        <div class="meta">
+          <span class="category" style="color: var(--society)">社会・労働</span>
+          <time datetime="2026-12-25">2026/12/25</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">労働政策研究・研修機構（海外）</span>
+        </div>
+        <button type="button" class="read-toggle">既読にする</button>
+      </div>
+      <h2>サービス業での雇用創出対策を通知 ―人社部など16部門</h2>
+      <div class="card-body">
+        <section class="background"><h3>まず知っておきたいこと</h3><p>人的資源・社会保障部など政府関連16部門が12月8日に公表した、サービス業の発展による雇用促進の取り組みに関する通知について伝える記事である。人的資源・社会保障部など政府関連16部門は、労働や社会保障などの政策を担う政府機関である。一般に、政府による雇用促進の方針や支援策は、働く人々の就業機会や労働条件に直接関わるため、労働者や事業者にとって重要な意味を持つ。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>人的資源・社会保障部など政府関連16部門が公表した、サービス業の発展による雇用促進の取り組みに関する通知についての記事である。</li><li>高齢者ケアサービス分野において、従事者が昇進する機会が少なく、職業としての社会的評価も十分でないことが課題となっている。</li><li>企業活動を支える生産者向けサービス業の高度化と、住民の日常生活を支える生活関連サービス業の多様化を進め、計10分野で雇用機会の拡大と雇用の質の向上を図る方針である。</li><li>対象者を採用した事業者に対する社会保険料や職業訓練費の補助、利子補助制度などの支援策を適用するとしている。</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>人的資源・社会保障部など政府関連16部門は、12月8日にサービス業の発展による雇用促進の取り組みに関する通知を公表した。国家統計局によると、2025年末における中国でのサービス業就業者数は3億5,798万人で全国の就業者数の49.4％を占め、サービス業が国内総生産に占めた割合は57.7％、経済成長に対する寄与率は61.4％であった。一般に、サービス業の規模が国内総生産や就業者数の大部分を占める場合、その分野の雇用状況は国全体の経済や労働市場を大きく左右する。</p><p>通知では、企業活動を支える生産者向けサービス業の高度化と住民の日常生活を支える生活関連サービス業の多様化を進め、計10分野で雇用機会の拡大と雇用の質の向上を図る方針である。製造業の高度化に伴う専門サービスの需要は、サービス業で新たな雇用を生み出す機会となる。</p><p>生活関連サービス業の具体例として、高齢者ケアを担う高齢者ケアを担う在宅・コミュニティ・施設のさまざまな現場で高齢者に介護や生活支援を提供する専門職である養老服務師の職業資格制度の整備を進める。2025年末時点の高齢者ケアサービスの従事者は全国で139万5,000人に上る。しかし、高齢者ケアサービス分野では、従事者が昇進する機会が少なく、職業としての社会的評価も十分でないことが課題となっている。</p><p>こうした課題に対応するため、家事サービス事業者に採用支援を行う公共就業サービス機関には、業務量や専門性に応じて就業・創業サービス補助を適用する。さらに、対象者を採用した事業者には、社会保険料や職業訓練費の補助、創業向けの保証付き融資などの支援策を適用する。利子補助制度に基づき、要件を満たす融資を対象に、1事業者当たり融資額1,000万元を上限として年率1％相当の利子を最長1年間補助する。</p><p>このように、政府関連16部門は生産者向けサービス業と生活関連サービス業の両面から雇用創出と質の向上を図り、事業者に対する多角的な財政支援や制度整備を通じて雇用の安定と定着を促進しようとしている。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>養老服務師</dt><dd>在宅・コミュニティ・施設のさまざまな現場で、高齢者に介護や生活支援を提供する専門職を指す言葉。</dd><dt>生産者向けサービス業</dt><dd>企業活動を支えるためのサービスを提供する産業分野であり、今回の通知では高度化を進める対象とされている。</dd><dt>生活関連サービス業</dt><dd>住民の日常生活を支えるためのサービスを提供する産業分野であり、今回の通知では多様化を進める対象とされている。</dd></dl></section>
+        <a class="link" href="https://www.jil.go.jp/foreign/jihou/2026/12/china_02.html" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+      </div>
+    </article>
     <article class="card" id="a0f9f86bac2b1" data-category="science">
       <div class="card-top">
         <div class="meta">
@@ -367,24 +506,24 @@ footer p { margin: 0 0 6px; }
         <a class="link" href="https://www.nature.com/articles/d41586-026-03924-0" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
       </div>
     </article>
-    <article class="card" id="a0b62d7258a10" data-category="engineering">
+    <article class="card" id="adc6be08d7565" data-category="society">
       <div class="card-top">
         <div class="meta">
-          <span class="category" style="color: var(--engineering)">AI実装</span>
-          <time datetime="2026-12-22">2026/12/22</time><span class="tag tag-read">✓ 既読</span>
-          <span class="author">Sebastian Raschka</span>
+          <span class="category" style="color: var(--society)">社会・労働</span>
+          <time datetime="2026-12-22">2026/12/22</time><span class="tag tag-new">NEW</span><span class="tag tag-read">✓ 既読</span>
+          <span class="author">Pew Research Center</span>
         </div>
         <button type="button" class="read-toggle">既読にする</button>
       </div>
-      <h2>AI時代のプログラミング学習の価値について</h2>
-      <p class="original-title">Is It Still Worth Learning to Code in the Age of AI?</p>
+      <h2>アメリカ人の大半がコンサートに参加経験、楽器演奏は少数派：世論調査の結果</h2>
+      <p class="original-title">Most Americans Have Been to a Concert; Fewer Have Played an Instrument</p>
       <div class="card-body">
-        <section class="background"><h3>まず知っておきたいこと</h3><p>AI技術が急速に進展し、自動でプログラムを作成するツールが普及する中で、人間のプログラミング学習の必要性について疑問が持たれている。著者のSebastian Raschkaは自身の著作の読書会で読者から質問を受けた。一般に、新しい技術が登場した際には人間の仕事やスキルがどのように変わるのかという関心が高まるため、こうした議論は学習者や実務に携わる人々にとっても広く関わりがある。</p></section>
-        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>著者のSebastian Raschkaは自身の読書会で読者から受けた質問をきっかけにAI全盛期におけるプログラミング学習の価値について考察している</li><li>著者はAIに作業を任せるツールを使う一方で他人のコードを読むことや自分で短いコードを書くことが仕組みの理解に深く役立つと考えている</li><li>著者はAI時代の現在においてもプログラミングを学ぶ価値は依然としてあると結論づけている</li><li>ツールと主題の専門知識の両方を理解してAIを正しい方向に誘導することとエージェントを用いた開発方法を理解して効率化を図ることの2つのアプローチを提案している</li></ul></section>
-        <section class="deep"><h3>深掘り解説</h3><p>著者のSebastian Raschkaは自身の著作であるBuild a Reasoning Model (From Scratch)に関する読書会にゲストとして参加した際にある読者からプログラミングを学ぶ価値はまだあるかと質問を受けた。AIが普及しコーディングエージェントが日常の作業で使われるようになる中で人間がプログラムを学ぶ意味が改めて問われている。</p><p>著者であるSebastian Raschkaは自身のウェブサイトを更新する際などにコーディングエージェントを常に使用している。一方で他人のコードを読むことができるのは非常に役立っており大規模言語モデルの構造を示す図を描くよりも専門用語でアテンションシンクと呼ばれるテキストの処理を安定させる仕組みを実装する数行のコードのほうがテキスト全体や図よりも多くのことを教えてくれる場合があると感じている。</p><p>一般にAIの仕組みを構築するためのプログラムを自らの手で記述することは内部で何が行われているのかを正確に把握する上で役立つ。推論技術がどのように機能するかを理解するための最善の方法はゼロからそれらをコーディングすることであるとされている。Build a Reasoning Model (From Scratch)では事前学習済みの大規模言語モデルから出発しプログラミング言語であるPythonと機械学習ライブラリのPyTorchを用いて評価や推論時スケーリングや強化学習や蒸留のプロセスを順に解説している。</p><p>こうした背景を踏まえ著者であるSebastian RaschkaはAI時代の現在においてもプログラミングを学ぶ価値は依然としてあると答えている。著者であるSebastian Raschkaはツールと特定の分野における専門知識の両方を理解していればエージェントからより多くの成果を引き出せると信じているからである。</p><p>著者であるSebastian Raschkaはコードと基礎を理解して正しい質問をし感性を育てエージェントを正しい方向に誘導することとエージェントを用いた開発方法を理解することの2つのアプローチを提案している。エージェントを用いた開発方法を理解することは面倒な部分の自動化やより早い前進や取り残されないために重要であるとされている。最終的に基礎を理解してAIを適切に導く力と最新のツールを活用する力の両方が求められるという結論につながっている。</p></section>
-        <section class="glossary"><h3>用語集</h3><dl><dt>LLM</dt><dd>Large Language Model（大規模言語モデル）の略語。膨大なテキストデータを学習し人間のように自然な文章を生成したり理解したりするAIの仕組み。</dd><dt>PyTorch</dt><dd>人工知能や機械学習のプログラムを開発するためによく使われるプログラミング言語Python向けのソフトウェアライブラリ。</dd><dt>アテンションシンク</dt><dd>人工知能が長い文章を処理する際に計算の効率を保つため特定の重要な情報に注目を集中させるための仕組み。</dd></dl></section>
-        <a class="link" href="https://magazine.sebastianraschka.com/p/is-it-still-worth-learning-to-code-60925b42" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
-        <p class="references">背景の参照元: <a href="https://sebastianraschka.com/blog/2026/learning-to-code-with-agents.html" target="_blank" rel="noopener noreferrer">sebastianraschka.com</a>、<a href="https://sebastianraschka.com/reasoning-from-scratch/" target="_blank" rel="noopener noreferrer">sebastianraschka.com</a></p>
+        <section class="background"><h3>まず知っておきたいこと</h3><p>この記事では、アメリカにおける音楽のコンサート参加や楽器演奏の経験に関する世論調査の結果を扱っている。調査を行ったPew Research Centerは、政治や社会の動向について調査し、データに基づいて発表するアメリカの調査研究組織である。一般に、こうした文化的な活動への参加状況を把握することは、人々の生活の豊かさや社会的な傾向を知る手がかりとなるため、多くの人に関係がある。</p></section>
+        <section class="bullets"><h3>ざっくり言うと</h3><ul><li>政治や社会の意識調査を行うPew Research Centerが、アメリカ人の音楽のコンサート参加や楽器演奏に関する調査結果を発表した。</li><li>多くの人が音楽イベントへの参加や楽器演奏の経験を持つ一方で、直近の1年間に行動した人の割合には違いがあることを示している。</li><li>所得や学歴、年齢、政治的立場の違いによって、コンサートへの参加率や楽器演奏の頻度に傾向の差があることを明らかにしている。</li></ul></section>
+        <section class="deep"><h3>深掘り解説</h3><p>Pew Research Centerは、2025年夏季にアメリカ人の音楽活動に関する調査を実施した。</p><p>調査の結果、アメリカ人の84%がこれまでに音楽のパフォーマンスやコンサートに参加したことがあり、そのうち40%が調査前の12ヶ月間にコンサートに行ったと答えた。また、62%がこれまでに楽器を演奏した経験がある一方で、直近の1年間に演奏した人は17%にとどまった。</p><p>この調査は、Pew Research Centerが2025年7月8日から8月3日にかけて、オンラインと電話で9,916人のアメリカの成人を対象に実施した。参加者は全員、同センターのAmerican Trends Panelのメンバーであり、調査は全米の成人の見解を反映している。</p><p>音楽活動への参加状況には、個人の属性による違いが見られる。高収入層のアメリカ人は、最低所得層に比べて前年にコンサートに行ったと答える割合が2倍以上であった。また、4年制大学以上の学歴を持つ成人は、大学の一部修学またはそれ以下の学歴の人よりも、前年にコンサートに行ったと答える傾向が高かった。さらに、18歳から29歳のアメリカ人は、65歳以上と比較して前年にコンサートに行ったと答える割合が有意に高かった。政治的な立場で見ると、民主党および民主党寄りの無党派層は、共和党または共和党寄りの支持層に比べて、前年にコンサートに行ったと答える割合がやや高かった。</p><p>楽器の演奏に関しても年齢や性別による違いがある。男性は女性と同程度の割合でこれまでに楽器を演奏した経験があったが、調査前の12ヶ月間に演奏したと答えた割合は男性の方が高かった。18歳から29歳の成人は、65歳以上と比較して前年に楽器を演奏したと答える割合が2倍以上であった。一方で、楽器演奏に関しては党派性による大きな違いは見られず、共和党員と民主党員が過去1年間に楽器を演奏したと答えた割合はほぼ同程度であった。</p></section>
+        <section class="glossary"><h3>用語集</h3><dl><dt>Pew Research Center</dt><dd>政治や社会の動向、世論について調査し、データに基づいて発表するアメリカの調査研究組織。</dd><dt>American Trends Panel</dt><dd>Pew Research Centerの調査で意見を反映するために協力している、全米から選ばれた人々のグループ。</dd></dl></section>
+        <a class="link" href="https://www.pewresearch.org/short-reads/2026/12/22/most-americans-have-been-to-a-concert-fewer-have-played-an-instrument/" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>
+        <p class="references">日本語の解説は当サイトがAIで作成したもので、Pew Research Center による確認や承認は受けていません。</p>
       </div>
     </article>
     <article class="card" id="a37082fb8ab3b" data-category="engineering">
@@ -429,7 +568,7 @@ footer p { margin: 0 0 6px; }
   <p class="empty" id="empty" hidden></p>
 </main>
 <footer class="wrap">
-  <p>今回取得できなかったソース: Jan Leike、Lawfare、Adam Tooze (Chartbook)、CSIS Analysis</p>
+  <p>今回取得できなかったソース: Jan Leike、Lawfare、Adam Tooze (Chartbook)、CSIS Analysis、ニッセイ基礎研究所</p>
   <p>RSSがないため未対応のソース: Dan Hendrycks、Helen Toner</p>
   <p>要約・解説・用語集はAIが自動生成したものです。正確な内容は必ず元記事で確認してください。</p>
 </footer>
