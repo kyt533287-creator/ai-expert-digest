@@ -3,6 +3,7 @@
 .env.*
 # 見た目確認用の出力（--no-ai）
 preview.html
+prototype.html
 # Pythonの一時ファイル・仮想環境
 __pycache__/
 .venv/
