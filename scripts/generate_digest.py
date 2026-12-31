@@ -2,7 +2,7 @@
 
 全体の流れ:
   1. sources.json を読む
-  2. 各ソースから記事を取得する（fetch_rss）
+  2. 各ソースから記事を取得する（fetch_articles）
   3. Gemini API で事実を集めて原文と照合し、日本語の解説を書かせる（analyze）
   4. HTMLに流し込んで保存する（render_html）
 
@@ -23,7 +23,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from string import Template
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import feedparser
@@ -65,6 +65,7 @@ CATEGORIES = {
     "science": "サイエンス",
     "law": "法律",
     "geopolitics": "国際情勢",
+    "society": "社会・労働",
 }
 
 
@@ -123,6 +124,43 @@ def fetch_rss(source):
     return articles
 
 
+def fetch_jil(source):
+    """労働政策研究・研修機構の記事一覧ページを読む。RSSがないため、日付の見出しとリンクを拾う。"""
+    # <!-- --> で隠された古い一覧を拾わないよう、先に消す
+    page = re.sub(r"(?s)<!--.*?-->", "", fetch_page(source["list_url"]))
+    articles, month_day = [], None
+    # 一覧は「<h3>12月25日</h3> → その日の記事リンク」の順に並んでいる
+    for heading, href, label in re.findall(
+        r'(?is)<h3[^>]*>(.*?)</h3>|<dd[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', page
+    ):
+        if heading:
+            # 国内の一覧は年つき、海外の一覧は年なし
+            month_day = re.search(r"(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日", strip_html(heading))
+            continue
+        url = urljoin(source["list_url"], href)
+        # 日付の分からないリンク、別サイト、PDFなどは記事として扱わない
+        if (
+            not month_day
+            or urlsplit(url).netloc != urlsplit(source["list_url"]).netloc
+            or not url.endswith(".html")
+        ):
+            continue
+        # 見出しに年がなければ、URLに入っている年を使う（例: /jihou/2026/12/usa_02.html）
+        year = month_day[1] or next(iter(re.findall(r"/(20\d{2})/", url)), None)
+        published = (
+            datetime(int(year), int(month_day[2]), int(month_day[3]), tzinfo=JST).astimezone(timezone.utc)
+            if year
+            else None
+        )
+        # 本文は空にしておき、選ばれた記事だけ add_materials で読む
+        articles.append(
+            {"title": strip_html(label), "url": url, "published": published, "body": "", "links": []}
+        )
+    if not articles:
+        raise ValueError("記事が1件も見つかりません（ページの作りが変わった可能性があります）")
+    return articles
+
+
 def fetch_articles(source):
     """ソースに合った取得方法を選ぶ窓口。取得手段がなければ None を返す。
 
@@ -131,6 +169,8 @@ def fetch_articles(source):
     """
     if source.get("rss_url"):
         return fetch_rss(source)
+    if source.get("list_url"):
+        return fetch_jil(source)
     return None
 
 
@@ -770,6 +810,7 @@ PAGE = Template("""<!DOCTYPE html>
   --box: #eefaf5; --new: #be123c;
   --engineering: #1e40af; --safety: #9a3412; --policy_law: #6b21a8;
   --science: #0f766e; --law: #92400e; --geopolitics: #9d174d;
+  --society: #3f6212;
 }
 /* 端末がダークモードのときの色 */
 @media (prefers-color-scheme: dark) {
@@ -779,6 +820,7 @@ PAGE = Template("""<!DOCTYPE html>
     --box: #0b2a2a; --new: #fda4af;
     --engineering: #93c5fd; --safety: #fdba74; --policy_law: #d8b4fe;
     --science: #5eead4; --law: #fcd34d; --geopolitics: #f9a8d4;
+    --society: #bef264;
   }
 }
 * { box-sizing: border-box; }
@@ -1048,6 +1090,12 @@ def render_references(article):
     return f'\n        <p class="references">背景の参照元: {links}</p>' if links else ""
 
 
+def render_notice(article):
+    """情報源の利用条件で求められている断り書きを表示する（sources.json の notice）。"""
+    notice = article["source"].get("notice")
+    return f'\n        <p class="references">{html.escape(notice)}</p>' if notice else ""
+
+
 def render_card(article):
     """記事1件分のカードを作る。外部から来た文字は必ず escape で無害化する。"""
     esc = html.escape
@@ -1077,7 +1125,7 @@ def render_card(article):
       <h2>{esc(title)}</h2>{original}
       <div class="card-body">
         {render_digest(article["digest"])}
-        <a class="link" href="{esc(article["url"])}" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>{render_references(article)}
+        <a class="link" href="{esc(article["url"])}" target="_blank" rel="noopener noreferrer">元記事を読む ↗</a>{render_references(article)}{render_notice(article)}
       </div>
     </article>"""
 

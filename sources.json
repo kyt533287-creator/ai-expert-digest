@@ -152,6 +152,54 @@
       "rss_url": "https://www.csis.org/analysis/feed",
       "language": "en",
       "focus": "米中関係、インド太平洋の安全保障、経済安全保障・サプライチェーン規制"
+    },
+    {
+      "id": "jil_domestic",
+      "name": "労働政策研究・研修機構（国内）",
+      "category": "society",
+      "x_handle": null,
+      "rss_url": null,
+      "list_url": "https://www.jil.go.jp/kokunai/topics/index.html",
+      "language": "ja",
+      "focus": "国内の雇用・賃金・労働時間・転職などに関する調査結果と労使の動き"
+    },
+    {
+      "id": "jil_foreign",
+      "name": "労働政策研究・研修機構（海外）",
+      "category": "society",
+      "x_handle": null,
+      "rss_url": null,
+      "list_url": "https://www.jil.go.jp/foreign/jihou/index.html",
+      "language": "ja",
+      "focus": "各国の労働政策、雇用情勢、AIが仕事に与える影響"
+    },
+    {
+      "id": "nli_research",
+      "name": "ニッセイ基礎研究所",
+      "category": "society",
+      "x_handle": null,
+      "rss_url": "https://www.nli-research.co.jp/RSS.rdf?site=nli",
+      "language": "ja",
+      "focus": "日本経済、年金・保険、高齢化、暮らしに関する調査研究"
+    },
+    {
+      "id": "pew_research",
+      "name": "Pew Research Center",
+      "category": "society",
+      "x_handle": null,
+      "rss_url": "https://www.pewresearch.org/publications/feed/",
+      "language": "en",
+      "focus": "世論調査に基づく、政治・科学技術・宗教・国際関係への人々の意識",
+      "notice": "日本語の解説は当サイトがAIで作成したもので、Pew Research Center による確認や承認は受けていません。"
+    },
+    {
+      "id": "the_conversation",
+      "name": "The Conversation",
+      "category": "society",
+      "x_handle": null,
+      "rss_url": "https://theconversation.com/global/articles.atom",
+      "language": "en",
+      "focus": "各分野の研究者が一般読者に向けて書く時事解説"
     }
   ]
 }
