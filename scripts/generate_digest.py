@@ -329,6 +329,8 @@ FACTS_PROMPT = """あなたは専門分野の一次情報を扱う調査担当�
 - 年、肩書、職業は、evidence に抜き書きした原文に書かれているときだけ書く。文脈や知識から推測しない
 - 原文の「I」「we」が誰を指すのか（著者か、聞き手か、インタビューの相手か）を確かめ、取り違えない
 - 「〜の場合」「〜の可能性がある」などの条件や不確かさを、省略せずに書く
+- 割合（%）を書くときは「回答者全体の40%」「参加した人のうち40%」のように、誰の中での割合かを原文で確かめて書く。
+  直前の数字の内訳だと決めつけない。原文から分からないときは「40%が〜と答えた」とだけ書く
 - evidence: その根拠となる原文を、記事から一字一句そのまま連続して抜き書きする。
   翻訳、省略、つなぎ合わせは禁止。英語なら8〜30語、日本語なら20〜80文字
 - hypothetical: 架空の事例、たとえ話、仮定の設定の中の出来事なら true。
@@ -414,6 +416,8 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 # 必ず守るルール（用語の意味と、一般的な仕組みの説明を除く）
 - 一覧にない事実、年、数字、固有名詞、肩書、法律名、因果関係、想定される反論を足さない
 - 「3本柱」「三正面作戦」のような、一覧にないまとめ方を作らない
+- 割合（%）は、誰の中での割合かを変えない。「そのうち○%」「うち○%」は、原文に of those や「そのうち」のような
+  絞り込みの言葉があるときだけ使う。調査の割合を並べるときは「40%は〜、62%は〜と答えた」と別々に書く
 - 原文より強い言葉にしない。誰の意見か、どんな条件つきかを省略しない
 - 【リンク先】と付いた事実は、記事の著者の言葉ではなく、記事が参照している資料の内容。主語を取り違えない
 - 事実の日本語と原文の意味がずれているときは、原文を正しいものとして扱う
@@ -514,6 +518,9 @@ def verify_facts(facts, article):
         label = "【架空・仮定の例】" if is_hypothetical(fact, own_text) else ""
         text = remove_guesses(fact, next(t for l, t in materials if l == origin))
         verified.append(f"- {origin}{label}{text}\n  原文: {fact.evidence.strip()}")
+        if re.search(r"\d[%％]", text):
+            # 割合は取り違えやすいので、あとで人が原文と見比べられるようログに残す
+            print(f"[割合] {text} / 引用: {fact.evidence.strip()}")
     return verified
 
 
@@ -577,6 +584,11 @@ def choose_size(article, facts):
     }
 
 
+# 「全体の一部の、さらに何%か」を表す言い方（日本語の解説用と、原文用）
+SHARE_OF_PART = re.compile(r"(?:その|この|の)うち、?(?:の|約|およそ)?\d+(?:\.\d+)?[%％]")
+PART_IN_SOURCE = re.compile(r"\b(?:of|among) (?:those|these|them|whom|the \d)|うち", re.I)
+
+
 def find_problems(digest, size, article, facts):
     """文体、長さ、項目数が注文どおりかを調べ、問題点を文章で返す。"""
     problems = []
@@ -587,6 +599,13 @@ def find_problems(digest, size, article, facts):
         problems.append(f"材料にない「{year}年」が書かれていた。削除する")
     if "専門家" in written and not re.search(r"専門家|expert|specialist", given, re.I):
         problems.append("材料にない「専門家」という肩書が書かれていた。削除する")
+    # 割合の分母の取り違え：原文に絞り込みの言葉がないのに「そのうち○%」と書いていないか
+    sources = "\n".join(line for line in given.splitlines() if line.startswith("  原文: "))
+    for share in SHARE_OF_PART.findall(written):
+        if not PART_IN_SOURCE.search(sources):
+            problems.append(
+                f"「{share}」は原文で確認できない絞り込みだった。直前の数字の内訳にせず、独立した割合として書く"
+            )
     is_japanese = article["source"]["language"] == "ja"
     if not is_japanese and article["title"].lower() in digest.title_ja.lower():
         problems.append("title_ja に原題がそのまま残っていた。日本語に訳す")
