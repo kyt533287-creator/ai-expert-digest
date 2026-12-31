@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from string import Template
@@ -307,6 +308,34 @@ class Digest(BaseModel):
     glossary: list[GlossaryItem]
 
 
+class Bar(BaseModel):
+    label: str
+    value: float  # 割合（%）
+
+
+class Graphic(BaseModel):
+    """1枚の画像にまとめるデータ。どの型にするかはAIに選ばせず、照合の結果からプログラムが決める。"""
+
+    headline: str
+    points: list[str]
+    note: str
+    myth: str            # 世間のよくあるイメージ（記事に書かれているときだけ）
+    myth_answer: str     # それに対して記事が伝えていること
+    myth_evidence: str   # よくあるイメージの根拠となる原文
+    number: str          # 目玉の数字（単位を除く）
+    number_unit: str
+    number_label: str
+    number_evidence: str
+    bars: list[Bar]
+    bars_label: str
+
+
+class DigestWithGraphic(Digest):
+    """執筆のときの答えの形。解説と画像用データを、1回の呼び出しでまとめて受け取る。"""
+
+    graphic: Graphic
+
+
 class UnclearPoint(BaseModel):
     quote: str     # 分からなかった箇所
     question: str  # 何が分からないのか
@@ -412,6 +441,22 @@ WRITE_PROMPT = """あなたは、専門的な記事を一般の読者に分か�
 - 解説を理解するのに欠かせない専門用語を優先して{terms}。その場で言い換えた用語も、ここで改めて説明する。1つ80文字以内で、高校生にも分かるように説明する
 - WHOのような略語は、正式な英語名（略さないつづり）と日本語訳を必ず書く
 - 用語の意味は一般的な知識で説明してよい。確信がない用語は選ばない
+
+# graphic（記事を1枚の画像にまとめるデータ）
+- 画像だけを見た人が誤解しないように書く。使わない項目は空文字 "" か空の配列にする。無理に埋めない
+- headline: 記事の要点を言い切る見出し。24文字以内。題名の繰り返しや、原文より強い言葉は使わない
+- points: 記事が伝えている要点を必ず3つ。1つ24文字以内で、それだけ読んで意味が通る文にする
+- note: 誤解を防ぐための条件や限界（対象、調査の規模、反対の見方など）。38文字以内。一覧になければ ""
+- myth: 世間のよくあるイメージ。原文が「〜と思われがち」「まず思い浮かぶのは」のように、
+  世間の見方として紹介しているときだけ書く。30文字以内。誰か一人の意見や、記事が批判している相手の主張は当てはまらない
+- myth_answer: myth に対して記事が伝えていること。34文字以内。「わずかに」「傾向」などの条件を省かない
+- myth_evidence: myth の根拠。一覧の「原文:」から連続した部分を一字一句そのまま写す
+- number: 記事の中心となる数字を1つだけ、単位を除いて算用数字で書く（例: 56.7）。
+  調査の人数や日付のような脇役の数字しかないときは ""
+- number_unit: 単位（例: %、人、時間）。number_label: 何の数字かを、誰の中での割合かも含めて26文字以内で書く
+- number_evidence: number を含む根拠。一覧の「原文:」から連続した部分を一字一句そのまま写す
+- bars: number や myth_answer と直接比べられる割合（%）があるときだけ、比べる2つを入れる。
+  label は6文字以内。同じ質問、同じ集団の分け方どうしで比べる。bars_label: 何の割合を比べているか。30文字以内
 
 # 必ず守るルール（用語の意味と、一般的な仕組みの説明を除く）
 - 一覧にない事実、年、数字、固有名詞、肩書、法律名、因果関係、想定される反論を足さない
@@ -627,6 +672,64 @@ def find_problems(digest, size, article, facts):
     return problems
 
 
+def numbers_in(text):
+    """文章の中の数字を集める。全角・半角と桁区切りの違いはならす。"""
+    text = unicodedata.normalize("NFKC", text).replace(",", "")
+    return {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)}
+
+
+# 画像に収まる文字数の上限（プロンプトの指示より少しだけ余裕を持たせる）
+GRAPHIC_LIMITS = {
+    "headline": 28, "note": 42, "myth": 34, "myth_answer": 40, "number_label": 30, "bars_label": 36,
+}
+
+
+def check_graphic(graphic, facts):
+    """画像用データを原文と照合し、確かめられた項目だけで型を決める。(データ, 問題点) を返す。
+
+    よくあるイメージ → 数字 → 要点 の順に試し、根拠がなければ次の型にする。
+    """
+    problems = []
+    given = "\n".join(facts)
+    originals = normalize("\n".join(l[6:] for l in given.splitlines() if l.startswith("  原文: ")))
+    known = numbers_in(given)
+
+    def quoted(evidence):
+        return len(normalize(evidence)) >= 10 and normalize(evidence) in originals
+
+    for name, limit in GRAPHIC_LIMITS.items():
+        if len(getattr(graphic, name)) > limit:
+            problems.append(f"graphic の {name} が長すぎる（{len(getattr(graphic, name))}文字）")
+    if len(graphic.points) != 3 or any(len(p) > 28 for p in graphic.points):
+        problems.append("graphic の points は、24文字以内の文を3つにする")
+    texts = [getattr(graphic, name) for name in GRAPHIC_LIMITS] + graphic.points
+    for number in sorted(set().union(*map(numbers_in, texts)) - known):
+        problems.append(f"graphic に、材料で確認できない数字「{number:g}」があった。削除する")
+
+    # 比べる棒は、割合が2つとも材料にあるときだけ使う
+    bars = graphic.bars
+    if bars and (len(bars) != 2 or any(b.value not in known or not 0 <= b.value <= 100 for b in bars)):
+        problems.append("graphic の bars は、材料にある割合を2つ入れるか、空にする")
+        bars = []
+    data = {
+        "kind": "points",
+        "bars": [b.model_dump() for b in bars],
+        **graphic.model_dump(exclude={"bars"}),
+    }
+    if graphic.number:
+        value = numbers_in(graphic.number)
+        if len(value) == 1 and quoted(graphic.number_evidence) and value <= numbers_in(graphic.number_evidence):
+            data["kind"] = "number"
+        else:
+            problems.append("graphic の number が、number_evidence の原文で確認できなかった。空にするか、根拠を直す")
+    if graphic.myth:
+        if quoted(graphic.myth_evidence) and graphic.myth_answer:
+            data["kind"] = "myth"
+        else:
+            problems.append("graphic の myth の根拠が原文で確認できなかった。空にする")
+    return data, problems
+
+
 def remove_excuses(digest, facts):
     """材料に根拠がないのに「明らかにされていない」などと書いた文を、本文から取り除く。"""
     given = "\n".join(facts)
@@ -702,7 +805,7 @@ def analyze(client, article, experts, today):
                 title=article["title"],
                 facts="\n".join(facts),
             ),
-            Digest,
+            DigestWithGraphic,
         )
         digest.deep_dive = [p.strip() for p in digest.deep_dive if p.strip()]
         if not digest.summary_bullets or not digest.deep_dive:
@@ -718,7 +821,8 @@ def analyze(client, article, experts, today):
     points = review.unclear_points[:5]
     for point in points:
         print(f"[読者の疑問] 「{point.quote}」→ {point.question}")
-    problems = find_problems(draft, size, article, facts)
+    article["graphic"], graphic_problems = check_graphic(draft.graphic, facts)
+    problems = find_problems(draft, size, article, facts) + graphic_problems
     if not points and not problems:
         return
 
@@ -726,6 +830,7 @@ def analyze(client, article, experts, today):
     notes = [f"「{p.quote}」について読者の疑問: {p.question}" for p in points] + problems
     article["digest"] = write(
         "\n# 前回の下書き\n" + draft_text(draft)
+        + "\n■graphic\n" + draft.graphic.model_dump_json()
         + "\n\n# 前回の下書きの問題点（今回は必ず直す）\n- " + "\n- ".join(notes)
         + "\n- 読者の疑問には、background や本文の中で、最初にその話が出る場所で答える"
         + "\n- 用語、理論、有名な問題の意味を聞かれたら、一般的な知識で1文だけ説明する"
@@ -733,7 +838,8 @@ def analyze(client, article, experts, today):
         "「明らかにされていない」「確認できない」のような断り書きはしない\n"
     )
     remove_excuses(article["digest"], facts)
-    for problem in find_problems(article["digest"], size, article, facts):
+    article["graphic"], graphic_problems = check_graphic(article["digest"].graphic, facts)
+    for problem in find_problems(article["digest"], size, article, facts) + graphic_problems:
         print(f"[書式の確認] {problem}", file=sys.stderr)
 
 
@@ -1210,7 +1316,8 @@ def main():
     # 全滅したときは異常終了し、前日の index.html を壊さず残す
     if not articles:
         sys.exit("エラー: 記事を1件も取得できませんでした")
-    cache = load_cache()
+    # 試作では、保存済みの解説を使わずに毎回作り直す
+    cache = {} if args.only else load_cache()
     apply_cache(articles, cache, now)
     if not args.no_ai:
         today = now.astimezone(JST).strftime("%Y年%m月%d日")
@@ -1221,6 +1328,22 @@ def main():
     # 試作や見た目の確認のときは、本番の保存データを書き換えない
     if not args.no_ai and not args.only:
         save_cache(articles, cache, now)
+
+    if args.only:
+        # 【試作】画像用データを書き出す。出典と日付はAIに書かせず、記事データから入れる
+        items = [
+            {
+                "id": a["source"]["id"], "category": a["source"]["category"],
+                "category_label": CATEGORIES[a["source"]["category"]], "source": a["source"]["name"],
+                "date": f'{a["published"].astimezone(JST):%Y/%m/%d}' if a["published"] else "",
+                "url": a["url"], "title": a["title"], **a["graphic"],
+            }
+            for a in articles
+            if a.get("graphic")
+        ]
+        (ROOT / "prototype/infographic/data.json").write_text(
+            json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n"
+        )
 
     name = "preview.html" if args.no_ai else "prototype.html" if args.only else "index.html"
     output = ROOT / name

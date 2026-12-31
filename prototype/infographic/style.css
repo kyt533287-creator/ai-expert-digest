@@ -1,0 +1,27 @@
+/* Tailwindの設定。色と書体はここだけで管理する（デザイントークン） */
+@import "tailwindcss" source(none);
+@source "./template.html";
+/* inline：分類ごとに切り替わる色を、使う場所でその都度読む */
+@theme inline {
+  --color-paper: #f8fafc;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-line: #cbd5e1;
+  --color-neutral: #94a3b8;
+  --color-accent: var(--category);
+  /* 1つ目は手元のWindows用、2つ目はGitHub Actions用 */
+  --font-sans: "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+}
+/* サイトの分類の色と同じ値 */
+:root { --category: #047857; }
+[data-category="engineering"] { --category: #1e40af; }
+[data-category="safety"] { --category: #9a3412; }
+[data-category="policy_law"] { --category: #6b21a8; }
+[data-category="science"] { --category: #0f766e; }
+[data-category="law"] { --category: #92400e; }
+[data-category="geopolitics"] { --category: #9d174d; }
+[data-category="society"] { --category: #3f6212; }
+[hidden] { display: none !important; }
+/* 日本語を文節の切れ目で改行し、行の長さをそろえる */
+body { word-break: auto-phrase; }
+h1, [data-field="myth_answer"], [data-field="myth"] { text-wrap: balance; }

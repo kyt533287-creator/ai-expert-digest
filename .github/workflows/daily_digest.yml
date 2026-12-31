@@ -1,55 +1,42 @@
 name: Daily Digest
 
+# 【試作用】このワークフローは main に取り込まないこと。サイトの更新はせず、成果物を保存するだけ
 on:
-  schedule:
-    # UTC 22:00 = 日本時間（JST）の翌朝 7:00
-    - cron: "0 22 * * *"
-  # GitHubの画面から手動でも実行できるようにする
   workflow_dispatch:
 
-# index.html と保存データ（data）をコミット＆プッシュするための書き込み権限
 permissions:
-  contents: write
+  contents: read
 
-# 手動実行と定期実行が重なっても、同時に走らせない
 concurrency:
-  group: daily-digest
-  cancel-in-progress: false
+  group: infographic-prototype
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
-      - name: リポジトリを取得
-        uses: actions/checkout@v7
-
-      - name: Pythonを準備
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
-
-      - name: ライブラリをインストール
-        run: pip install -r requirements.txt
-
-      - name: ダイジェストを生成
-        env:
-          # GitHub Secrets から読み込む（コードには絶対に直書きしない）
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/generate_digest.py
-
-      - name: index.html と保存データをコミット＆プッシュ
+      - name: ライブラリと日本語フォントを用意
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html data
-          # 変更がない日は何もせず正常終了する
-          if git diff --cached --quiet; then
-            echo "変更なし"
-            exit 0
-          fi
-          git commit -m "Update daily digest"
-          # 実行中に別の変更が入っていても、その上に積み直してから送る
-          git pull --rebase
-          git push
+          pip install -r requirements.txt playwright==1.66.1 & PIP=$!
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          wait $PIP
+      - name: 5件を試作
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/generate_digest.py --only the_conversation,jil_domestic,jil_foreign,pew_research,war_on_the_rocks
+      - name: 画像を作る
+        env:
+          BROWSER: chrome
+        run: python prototype/infographic/make_images.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: infographic
+          path: |
+            prototype.html
+            prototype/infographic/data.json
+            prototype/infographic/*.png

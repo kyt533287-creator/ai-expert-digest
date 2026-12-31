@@ -1,0 +1,82 @@
+[
+  {
+    "id": "myth",
+    "kind": "myth",
+    "category": "society",
+    "category_label": "社会・労働",
+    "myth": "心の健康のための運動といえば、ランニングやサイクリング",
+    "bars": [
+      {
+        "label": "筋トレ",
+        "value": 51.6
+      },
+      {
+        "label": "ほかの活動",
+        "value": 33.9
+      }
+    ],
+    "note": "割合は少人数の分析によるもので、解釈には注意が必要",
+    "source": "The Conversation",
+    "date": "2026/12/30",
+    "url": "https://theconversation.com/lifting-weights-may-offer-greater-benefits-than-aerobic-exercise-for-easing-depression-297553",
+    "evidence": [
+      "running or cycling might be the first activities that spring to mind",
+      "was associated with slightly greater reductions in symptoms of depression than other activities, including aerobic exercise",
+      "Among those who did resistance training, 51.6% achieved remission, compared with 33.9% of those assigned to other activities",
+      "these figures are based on a much smaller number of participants than our overall analysis"
+    ],
+    "myth_answer": "うつ症状の軽減では、筋トレのほうがわずかに効果が大きい傾向",
+    "bars_label": "うつ病の人のうち、寛解（症状が基準を下回るまで改善）した割合"
+  },
+  {
+    "id": "number",
+    "kind": "number",
+    "category": "society",
+    "category_label": "社会・労働",
+    "headline": "「2交替」で夜勤を回す病棟の割合が、過去最高に",
+    "number": 56.7,
+    "number_label": "前年度の54.8%から1.9ポイント増",
+    "bars": [
+      {
+        "label": "2交替",
+        "value": 56.7
+      },
+      {
+        "label": "3交替",
+        "value": 43.3
+      }
+    ],
+    "note": "2交替の病棟の51.4%では、16時間以上の夜勤が行われている",
+    "source": "労働政策研究・研修機構（日本医労連の調査）",
+    "date": "2026/12/25",
+    "url": "https://www.jil.go.jp/kokunai/topics/mm/20261225b.html",
+    "evidence": [
+      "「2交替」病棟の割合は56.7％で、昨年度（54.8％）を1.9ポイント上回って、過去最高を更新した",
+      "「3交替」病棟の割合は前年度（45.2％）より1.9ポイント低い43.3％となり",
+      "「2交替」職場での「16時間以上」の長時間夜勤は、病棟数の51.4％となり"
+    ],
+    "number_unit": "%"
+  },
+  {
+    "id": "points",
+    "kind": "points",
+    "category": "society",
+    "category_label": "社会・労働",
+    "headline": "AIは仕事を奪うより、変えている",
+    "lead": "米国の官民組織「SIワークフォース・ハブ」の初期分析による見方",
+    "points": [
+      "大きな雇用の機会を生み出している",
+      "多くは仕事を置き換えず、中身を変えている",
+      "急速に普及する一方、使われ方には偏りがある"
+    ],
+    "note": "若年労働者や事務職、管理職などは、注視が必要とされた",
+    "source": "労働政策研究・研修機構",
+    "date": "2026/12/25",
+    "url": "https://www.jil.go.jp/foreign/jihou/2026/12/usa_02.html",
+    "evidence": [
+      "①経済全体で大きな雇用機会を創出している、②多くの場合、既存の仕事を置き換えるのではなく、それを変革している、③急速に普及しているものの、経済全体での利用状況にはバラツキがあり",
+      "若年労働者や事務職、管理職などは課題を抱えており、注視していく必要性がある"
+    ],
+    "bars": []
+  }
+]
