@@ -32,7 +32,7 @@ from google.genai import types
 ROOT = Path(__file__).resolve().parent.parent
 JST = timezone(timedelta(hours=9))
 
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 API_INTERVAL_SEC = 2        # API呼び出しの間隔（無料枠のレート制限対策）
 RECENT_DAYS = 7             # 「直近」とみなす日数
 MAX_ITEMS = 2               # 1ソースあたりの最大記事数
