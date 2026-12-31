@@ -37,7 +37,7 @@ jobs:
         env:
           # GitHub Secrets から読み込む（コードには絶対に直書きしない）
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/generate_digest.py --only eff_deeplinks,hamel_husain,war_on_the_rocks
+        run: python scripts/generate_digest.py --only eff_deeplinks,hamel_husain,taichi_kakinuma
 
       - name: index.html をコミット＆プッシュ
         run: |
